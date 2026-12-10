@@ -13,3 +13,4 @@ package-lock.json
 docs
 .pi/mcp.json
 .playwright-mcptmp
+tmp
