@@ -51,6 +51,8 @@ export interface ChatSessionOptions {
   onStreamingChange?: (running: boolean) => void;
   /** The pi subprocess exited. */
   onExit?: (code: number | null) => void;
+  /** Focus the composer input on the first webviewReady (new-session panels). */
+  focusInputOnReady?: boolean;
 }
 
 export interface ChatSession {
@@ -264,6 +266,7 @@ export async function createChatSession(
   let branchResolved = false;
   let streaming = false;
   let expectMcpStatus = false;
+  let focusInputPending = opts.focusInputOnReady === true;
   let switchedSession = false;
   let historyLoaded = false;
   let historyLoading: Promise<void> | null = null;
@@ -641,6 +644,10 @@ export async function createChatSession(
         // The webview (re)loaded its document; re-post full state so late
         // attaches never leave a blank UI (idempotent re-hydration).
         void hydrate();
+        if (focusInputPending) {
+          focusInputPending = false;
+          host.postMessage({ type: "focusInput" });
+        }
         break;
       case "prompt":
         try {

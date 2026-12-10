@@ -1606,6 +1606,9 @@ window.addEventListener("message", function (e: MessageEvent) {
     case "appendInput":
       appendToInput(d.text || "");
       break;
+    case "focusInput":
+      inputEl.focus();
+      break;
     case "files":
       applyFileResults(d.query, d.files);
       break;

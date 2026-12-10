@@ -139,6 +139,7 @@ export async function openChatPanel(
     sessionFile: opts.sessionFile,
     cwd: opts.cwd ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
     traceTag: panelId.slice(0, 8),
+    focusInputOnReady: !opts.sessionFile,
     host,
     onSessionFile: (sessionFile, _name, previous) => {
       if (previous && previous !== sessionFile) {
