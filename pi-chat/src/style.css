@@ -1258,12 +1258,15 @@ body {
 
 .tool-block {
   border: none;
-  border-left: 3px solid var(--vscode-charts-blue, #3794ff);
+  border-left: 3px solid var(--vscode-charts-green, #3fb950);
   border-radius: 4px;
   overflow: hidden;
+  /* Dim wash matching the side color; color-mix falls back to no bg on ancient engines */
+  background: color-mix(in srgb, var(--vscode-charts-green, #3fb950) 18%, transparent);
 }
 .tool-block.is-error {
   border-left-color: var(--vscode-errorForeground, #f48771);
+  background: color-mix(in srgb, var(--vscode-errorForeground, #f48771) 25%, transparent);
 }
 .tool-head {
   display: flex;
