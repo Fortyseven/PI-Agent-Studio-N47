@@ -273,7 +273,7 @@ function renderAll() {
   if (!sessionsData.length) {
     var emptyMsg;
     if (searchQuery && searchQuery.trim().length > 0) {
-      emptyMsg = 'No sessions match "' + escHtml(searchQuery)'"';
+      emptyMsg = 'No sessions match "' + escHtml(searchQuery) + '"';
     } else {
       emptyMsg = 'No sessions found';
     }
@@ -287,13 +287,13 @@ function renderAll() {
     var pathAttr = escAttr(s.path);
     if (deleteTarget === s.path) {
       var confirmLabel = s.name ? s.name : truncate(s.firstMessage || 'Untitled', 40);
-      html += '<div class="delete-confirm"><span class="delete-text" title="' + escAttr(s.name || s.firstMessage || 'Untitled') + '">' + 'Delete "' + escHtml(confirmLabel)'"?' + '</span><span class="delete-actions"><button class="btn-confirm" data-action="delete-confirm">' + 'Delete' + '</button> <button class="btn-cancel" data-action="delete-cancel">' + 'Cancel' + '</button></span></div>';
+      html += '<div class="delete-confirm"><span class="delete-text" title="' + escAttr(s.name || s.firstMessage || 'Untitled') + '">' + 'Delete "' + escHtml(confirmLabel) + '"?' + '</span><span class="delete-actions"><button class="btn-confirm" data-action="delete-confirm">' + 'Delete' + '</button> <button class="btn-cancel" data-action="delete-cancel">' + 'Cancel' + '</button></span></div>';
       continue;
     }
     html += '<div class="session-item" id="item-' + id + '" data-action="open" data-path="' + pathAttr + '">';
     var statusIcon = (s.isOpen && s.status) ? statusIconHtml(s.status) : '';
     html += '<div class="session-name"><span class="session-status" data-status-path="' + pathAttr + '">' + statusIcon + '</span>' + escHtml(s.name || s.firstMessage || 'Untitled') + '</div>';
-    html += '<div class="session-meta"><span>' + formatTime(s.modified) + '</span><span>' + '' + s.messageCount' msgs' + '</span></div>';
+    html += '<div class="session-meta"><span>' + formatTime(s.modified) + '</span><span>' + '' + s.messageCount + ' msgs' + '</span></div>';
     html += '<div class="session-preview">' + escHtml(s.firstMessage || '') + '</div>';
     html += '<div class="session-actions">';
     html += '<button title="' + 'Rename' + '" data-action="rename" data-path="' + pathAttr + '">✏️</button>';
