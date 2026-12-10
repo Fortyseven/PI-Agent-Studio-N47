@@ -7,7 +7,6 @@ import { resolveEndpoint } from "./bridge/endpoint.ts";
 import { createBridge } from "./bridge/server.ts";
 import type { BridgeConfig } from "./bridge/types.ts";
 import { isAbsolutePath } from "./bridge/utils.ts";
-import { t } from "./i18n.ts";
 import { upgradePiBinary, invalidatePiBinaryCache } from "./pi.ts";
 import { createSessionTracker } from "./sessions.ts";
 import { createNewTerminal, isPiTerminal } from "./terminal.ts";
@@ -39,21 +38,17 @@ async function startBridge(
   try {
     bridge = await createBridge(context, onTerminalSession, findTerminalSession, endpoint);
     if (endpoint.kind === "tcp" && endpoint.invalid)
-      fellBackReason = t("the configured value is invalid");
+      fellBackReason = "the configured value is invalid";
     else if (bridge.fallbackFrom !== undefined)
-      fellBackReason = t("port {0} is in use", bridge.fallbackFrom);
+      fellBackReason = `port ${bridge.fallbackFrom} is in use`;
     else if (endpoint.kind === "socket" && !bridge.socketPath)
-      fellBackReason = t("socket {0} is in use", endpoint.path);
+      fellBackReason = `socket ${endpoint.path} is in use`;
   } catch (error) {
     bridge = await createBridge(context, onTerminalSession, findTerminalSession, {
       kind: "tcp",
       port: 0,
     });
-    fellBackReason = t(
-      "binding {0} failed ({1})",
-      endpoint.kind === "socket" ? endpoint.path : String(endpoint.port),
-      error instanceof Error ? error.message : String(error),
-    );
+    fellBackReason = `binding ${endpoint.kind === "socket" ? endpoint.path : String(endpoint.port)} failed (${error instanceof Error ? error.message : String(error)})`;
   }
   bridgeDispose = () => bridge.dispose();
   const config: BridgeConfig = {
@@ -98,7 +93,7 @@ export async function activate(context: vscode.ExtensionContext) {
   const { fellBackReason } = await startBridge(context, onTerminalSession, findTerminalSession);
   if (fellBackReason) {
     const actual = bridgeConfig?.socketPath ?? bridgeConfig?.url ?? "a random port";
-    void vscode.window.showWarningMessage(t("Pi bridge: {0} — using {1}.", fellBackReason, actual));
+    void vscode.window.showWarningMessage(`Pi bridge: ${fellBackReason} — using ${actual}.`);
   }
   context.subscriptions.push({
     dispose: () => {
@@ -158,7 +153,7 @@ export async function activate(context: vscode.ExtensionContext) {
   statusBarItem.text = "$(pi-logo)";
   statusBarItem.command = "pi-agent-studio.openSettings";
   const updateStatusBarTooltip = () => {
-    statusBarItem.tooltip = t("Open Pi Settings");
+    statusBarItem.tooltip = "Open Pi Settings";
   };
   updateStatusBarTooltip();
   statusBarItem.show();
@@ -172,14 +167,14 @@ export async function activate(context: vscode.ExtensionContext) {
     restartPromptConfig = config;
     if (restartPrompt) return;
     const pick = warning
-      ? vscode.window.showWarningMessage(title, t("Restart Pi Terminals"))
-      : vscode.window.showInformationMessage(title, t("Restart Pi Terminals"));
+      ? vscode.window.showWarningMessage(title, "Restart Pi Terminals")
+      : vscode.window.showInformationMessage(title, "Restart Pi Terminals");
     restartPrompt = pick;
     void pick.then(async (action) => {
       restartPrompt = undefined;
       const latest = restartPromptConfig;
       restartPromptConfig = undefined;
-      if (action === t("Restart Pi Terminals") && latest) {
+      if (action === "Restart Pi Terminals" && latest) {
         await sessions.restartAll(extensionUri, latest);
       }
     });
@@ -192,19 +187,13 @@ export async function activate(context: vscode.ExtensionContext) {
     const endpoint = resolveEndpoint(value, vscode.env.sessionId);
     if (endpoint.kind === "tcp" && endpoint.invalid) {
       void vscode.window.showWarningMessage(
-        t(
-          'Invalid pi-agent-studio.bridgeSocket value "{0}" — expected a number 1-65535 or an absolute socket path. Bridge not restarted.',
-          value,
-        ),
+        `Invalid pi-agent-studio.bridgeSocket value "${value}" — expected a number 1-65535 or an absolute socket path. Bridge not restarted.`,
       );
       return;
     }
     if (endpoint.kind === "socket" && !isAbsolutePath(endpoint.path)) {
       void vscode.window.showWarningMessage(
-        t(
-          'Invalid pi-agent-studio.bridgeSocket path "{0}" — expected an absolute path (or \\.\\pipe\\ on Windows). Bridge not restarted.',
-          endpoint.path,
-        ),
+        `Invalid pi-agent-studio.bridgeSocket path "${endpoint.path}" — expected an absolute path (or \\.\\pipe\\ on Windows). Bridge not restarted.`,
       );
       return;
     }
@@ -216,8 +205,8 @@ export async function activate(context: vscode.ExtensionContext) {
     );
     const actual = config.socketPath ?? config.url ?? "a random port";
     const title = fellBackReason
-      ? t("Pi bridge: {0} — using {1}.", fellBackReason, actual)
-      : t("Pi bridge restarted on {0} — existing Pi terminals are disconnected.", actual);
+      ? `Pi bridge: ${fellBackReason} — using ${actual}.`
+      : `Pi bridge restarted on ${actual} — existing Pi terminals are disconnected.`;
     if (fellBackReason || previous !== actual) {
       showRestartPrompt(config, title, !!fellBackReason);
     }
@@ -228,7 +217,6 @@ export async function activate(context: vscode.ExtensionContext) {
     vscode.window.onDidCloseTerminal((terminal) => sessions.onClose(terminal)),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("pi-agent-studio.path")) invalidatePiBinaryCache();
-      if (event.affectsConfiguration("pi-agent-studio.language")) updateStatusBarTooltip();
       if (!event.affectsConfiguration(BRIDGE_SETTING)) return;
       // Settings UI commits on every keystroke; restart only after the value
       // settles so typing does not churn the bridge.
@@ -274,7 +262,7 @@ export async function activate(context: vscode.ExtensionContext) {
       const cwd = resolveExplorerCwd(uri);
       if (!cwd) {
         void vscode.window.showErrorMessage(
-          t("Pi: Unable to resolve a folder from the selected item."),
+          "Pi: Unable to resolve a folder from the selected item.",
         );
         return;
       }

@@ -5,7 +5,6 @@ import * as vscode from "vscode";
 import type { BridgeConfig } from "../bridge/types.ts";
 import { ensurePiBinary } from "../pi.ts";
 import { getChatWebviewHtml, resolveChatBackground } from "./chat-webview.ts";
-import { getLocale, t } from "../i18n.ts";
 import type { ChatTracker } from "./chat-tracker.ts";
 import type { RpcClient } from "./chat-types.ts";
 import {
@@ -81,7 +80,6 @@ export async function openChatPanel(
     homedir(),
     sep,
     chatCfg.get<number>("chatFontSize"),
-    getLocale(),
     chatCfg.get<string>("chatMermaidTheme"),
     resolveChatBackground(panel.webview, chatCfg.get<string>("chatBackgroundImage")),
     chatCfg.get<number>("chatBackgroundOpacity"),
@@ -99,16 +97,12 @@ export async function openChatPanel(
         value: cfg.get<string>("chatSendShortcut") ?? "enter",
       });
     }
-    if (
-      e.affectsConfiguration("pi-agent-studio.language") ||
-      e.affectsConfiguration("pi-agent-studio.chatMermaidTheme")
-    ) {
+    if (e.affectsConfiguration("pi-agent-studio.chatMermaidTheme")) {
       const cfg = vscode.workspace.getConfiguration("pi-agent-studio");
       panel.webview.html = getChatWebviewHtml(
         homedir(),
         sep,
         cfg.get<number>("chatFontSize"),
-        getLocale(),
         cfg.get<string>("chatMermaidTheme"),
         resolveChatBackground(panel.webview, cfg.get<string>("chatBackgroundImage")),
         cfg.get<number>("chatBackgroundOpacity"),
@@ -128,7 +122,7 @@ export async function openChatPanel(
     updateTitle: (running, sessionName) => {
       if (disposed) return;
       panel.title =
-        (running ? "🔵 " : "🟢 ") + t("Pi Chat") + (sessionName ? ` \u2014 ${sessionName}` : "");
+        (running ? "🔵 " : "🟢 ") + "Pi Chat" + (sessionName ? ` \u2014 ${sessionName}` : "");
     },
   };
 

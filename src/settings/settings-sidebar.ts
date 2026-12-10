@@ -3,7 +3,6 @@ import { ensureSettingsJsonExists } from "./settings-config.ts";
 import { collectStaticEnv, detectPiVersion, detectSystemNodeEnv } from "./settings-env.ts";
 import { isNodeVersionSupported } from "./node-version.ts";
 import { getSettingsHtml } from "./settings-sidebar-html.ts";
-import { t } from "../i18n.ts";
 
 const LINK_HOME = "https://pi.dev";
 const LINK_PACKAGES = "https://pi.dev/packages";
@@ -15,19 +14,11 @@ export function createSettingsViewProvider(): vscode.WebviewViewProvider {
       webviewView.webview.options = { enableScripts: true };
       webviewView.webview.html = getSettingsHtml();
 
-      const langSub = vscode.workspace.onDidChangeConfiguration((e) => {
-        if (e.affectsConfiguration("pi-agent-studio.language")) {
-          webviewView.webview.html = getSettingsHtml();
-          void postData();
-        }
-      });
-      webviewView.onDidDispose(() => langSub.dispose());
-
       const postData = async () => {
         const env = collectStaticEnv();
         webviewView.webview.postMessage({
           type: "data",
-          env: { ...env, piVersion: t("(loading…)") },
+          env: { ...env, piVersion: "(loading…)" },
           links: { home: LINK_HOME, packages: LINK_PACKAGES, github: LINK_GITHUB },
           platform: process.platform,
         });

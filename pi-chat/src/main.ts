@@ -3,7 +3,6 @@ import codiconTtf from "@vscode/codicons/dist/codicon.ttf?inline";
 import "./style.css";
 import { setModelIconFns, vscode } from "./globals";
 import { getModelIcon, modelIconHtml, escHtml } from "./model-icons";
-import { t } from "./i18n";
 import "./messages";
 import "./composer";
 import "./rewind";
@@ -42,20 +41,20 @@ if (typeof piBgOpacity === "number") {
 
 const inputEl = document.getElementById("input") as HTMLDivElement | null;
 if (inputEl) {
-  inputEl.setAttribute("data-placeholder", t("Ask anything…  (use / for commands, @ for files)"));
+  inputEl.setAttribute("data-placeholder", "Ask anything…  (use / for commands, @ for files)");
 }
 const modelSearchEl = document.getElementById("model-search") as HTMLInputElement | null;
 if (modelSearchEl) {
-  modelSearchEl.placeholder = t("Search models…");
+  modelSearchEl.placeholder = "Search models…";
 }
 const scrollBtn = document.getElementById("scroll-bottom-btn");
-if (scrollBtn) scrollBtn.title = t("Scroll to bottom");
+if (scrollBtn) scrollBtn.title = "Scroll to bottom";
 const ctxCopy = document.getElementById("ctx-copy");
-if (ctxCopy) ctxCopy.textContent = t("Copy");
+if (ctxCopy) ctxCopy.textContent = "Copy";
 const ctxFork = document.getElementById("ctx-fork");
-if (ctxFork) ctxFork.textContent = t("Fork from here");
+if (ctxFork) ctxFork.textContent = "Fork from here";
 const ctxRevert = document.getElementById("ctx-revert");
-if (ctxRevert) ctxRevert.textContent = t("Revert here");
+if (ctxRevert) ctxRevert.textContent = "Revert here";
 
 initTimeline();
 

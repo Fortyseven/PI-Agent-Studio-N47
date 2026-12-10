@@ -10,7 +10,6 @@ import * as vscode from "vscode";
 import type { BridgeConfig } from "../bridge/types.ts";
 import { createRpcEnvironment, createRpcShellArgs, ensurePiBinary } from "../pi.ts";
 import { getGitBranch } from "../gitCommit/gitUtils.ts";
-import { t } from "../i18n.ts";
 import { readEnabledModelKeys, toggleFavoriteModel } from "../settings/settings-config.ts";
 import type {
   ExtensionUiRequest,
@@ -396,7 +395,7 @@ export async function createChatSession(
     try {
       const bytes = isPng ? Buffer.from(data, "base64") : Buffer.from(data, "utf8");
       await writeFile(target.fsPath, bytes);
-      toast(t("Diagram saved to {0}", target.fsPath), "success");
+      toast(`Diagram saved to ${target.fsPath}`, "success");
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), "error");
     }

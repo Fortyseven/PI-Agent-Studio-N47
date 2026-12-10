@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/oxfmt/configuration_schema.json",
   "ignorePatterns": [
+    "tmp",
     "src/chat/vendor",
     "src/chat/chat-dist.html",
     "src/settings/settings-dist.html",

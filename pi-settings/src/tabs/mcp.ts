@@ -1,5 +1,4 @@
 import { vscode } from "../globals";
-import { t } from "../i18n";
 
 interface ServerData {
   servers: Array<{
@@ -59,16 +58,16 @@ export function renderMcpTab(parent: HTMLElement, data: ServerData) {
       <div class="item-main">
         <div class="item-title">
           <span class="item-name">${escHtml(s.name)}</span>
-          <span class="badge ${s.source === "project" ? "badge-project" : "badge-user"}">${t(s.source)}</span>
-          <span class="badge ${s.entry.url ? "badge-http" : s.entry.command ? "badge-stdio" : "badge-other"}">${s.entry.url ? t("http") : s.entry.command ? t("stdio") : "?"}</span>
-          ${s.entry.enabled === false ? `<span class="badge badge-disabled">${t("Disabled")}</span>` : ""}
+          <span class="badge ${s.source === "project" ? "badge-project" : "badge-user"}">${s.source}</span>
+          <span class="badge ${s.entry.url ? "badge-http" : s.entry.command ? "badge-stdio" : "badge-other"}">${s.entry.url ? "http" : s.entry.command ? "stdio" : "?"}</span>
+          ${s.entry.enabled === false ? `<span class="badge badge-disabled">Disabled</span>` : ""}
         </div>
         <div class="item-desc">${escHtml(formatTransport(s.entry))}</div>
       </div>
       <div class="item-actions">
-        <button class="btn-icon" data-action="edit-server" data-name="${escHtml(s.name)}" title="${t("Edit")}"><span class="codicon codicon-edit"></span></button>
-        <button class="btn-icon" data-action="toggle-enabled" data-name="${escHtml(s.name)}" title="${s.entry.enabled === false ? t("Enable") : t("Disable")}"><span class="codicon ${s.entry.enabled === false ? "codicon-circle-filled" : "codicon-circle-slash"}"></span></button>
-        <button class="btn-icon btn-danger" data-action="delete-server" data-name="${escHtml(s.name)}" title="${t("Delete")}"><span class="codicon codicon-trash"></span></button>
+        <button class="btn-icon" data-action="edit-server" data-name="${escHtml(s.name)}" title="Edit"><span class="codicon codicon-edit"></span></button>
+        <button class="btn-icon" data-action="toggle-enabled" data-name="${escHtml(s.name)}" title="${s.entry.enabled === false ? "Enable" : "Disable"}"><span class="codicon ${s.entry.enabled === false ? "codicon-circle-filled" : "codicon-circle-slash"}"></span></button>
+        <button class="btn-icon btn-danger" data-action="delete-server" data-name="${escHtml(s.name)}" title="Delete"><span class="codicon codicon-trash"></span></button>
       </div>
     </div>`,
       )
@@ -77,20 +76,20 @@ export function renderMcpTab(parent: HTMLElement, data: ServerData) {
     parent.innerHTML = /* html */ `
 <div class="tab-section">
   <div class="section-header">
-    <h3>${t("MCP Servers")}</h3>
+    <h3>MCP Servers</h3>
     <div class="header-actions">
-      <button class="btn-primary" data-action="add-server"><span class="codicon codicon-add"></span> ${t("Add Server")}</button>
-      <button class="btn-secondary" data-action="open-mcp-json" data-scope="user" title="${t("Open user mcp.json")}"><span class="codicon codicon-go-to-file"></span> ${t("user mcp.json")}</button>
-      ${hasWorkspace ? `<button class="btn-secondary" data-action="open-mcp-json" data-scope="project" title="${t("Open project mcp.json")}"><span class="codicon codicon-go-to-file"></span> ${t("project mcp.json")}</button>` : ""}
+      <button class="btn-primary" data-action="add-server"><span class="codicon codicon-add"></span> Add Server</button>
+      <button class="btn-secondary" data-action="open-mcp-json" data-scope="user" title="Open user mcp.json"><span class="codicon codicon-go-to-file"></span> user mcp.json</button>
+      ${hasWorkspace ? `<button class="btn-secondary" data-action="open-mcp-json" data-scope="project" title="Open project mcp.json"><span class="codicon codicon-go-to-file"></span> project mcp.json</button>` : ""}
     </div>
   </div>
   <div class="editor-card mcp-cfg">
     <div class="mcp-cfg-row">
-      <label class="check-label"><input type="checkbox" id="mcp-enabled" ${data.mcpEnabled ? "checked" : ""} /> ${t("Enable built-in MCP")}</label>
-      <button class="btn-primary" data-action="save-mcp-config"><span class="codicon codicon-save"></span> ${t("Save")}</button>
+      <label class="check-label"><input type="checkbox" id="mcp-enabled" ${data.mcpEnabled ? "checked" : ""} /> Enable built-in MCP</label>
+      <button class="btn-primary" data-action="save-mcp-config"><span class="codicon codicon-save"></span> Save</button>
     </div>
   </div>
-  <div class="item-list">${rows || `<span class="dim">${t("No servers configured.")}</span>`}</div>
+  <div class="item-list">${rows || `<span class="dim">No servers configured.</span>`}</div>
 </div>`;
   }
 
@@ -107,57 +106,57 @@ export function renderMcpTab(parent: HTMLElement, data: ServerData) {
 
     parent.innerHTML = /* html */ `
 <div class="editor-card">
-  <h3>${server ? t("Edit: {0}", escHtml(server.name)) : t("Add Server")}</h3>
+  <h3>${server ? `Edit: ${escHtml(server.name)}` : "Add Server"}</h3>
   ${
     server
       ? ""
-      : `<label class="field-label">${t("Scope")}</label>
+      : `<label class="field-label">Scope</label>
   <select id="mcp-scope">
-    <option value="user" selected>${t("user (~/.pi/agent/mcp.json)")}</option>
-    ${hasWorkspace ? `<option value="project">${t("project (.pi/mcp.json)")}</option>` : ""}
+    <option value="user" selected>user (~/.pi/agent/mcp.json)</option>
+    ${hasWorkspace ? `<option value="project">project (.pi/mcp.json)</option>` : ""}
   </select>`
   }
-  <label class="field-label">${t("Name")}</label>
+  <label class="field-label">Name</label>
   <input id="mcp-name" value="${escHtml(server?.name ?? "")}" placeholder="my-server" ${server ? "disabled" : ""} />
-  <label class="field-label">${t("Transport")}</label>
+  <label class="field-label">Transport</label>
   <select id="mcp-transport">
-    <option value="stdio" ${transport === "stdio" ? "selected" : ""}>${t("stdio (local command)")}</option>
-    <option value="http" ${transport === "http" ? "selected" : ""}>${t("http (remote URL)")}</option>
+    <option value="stdio" ${transport === "stdio" ? "selected" : ""}>stdio (local command)</option>
+    <option value="http" ${transport === "http" ? "selected" : ""}>http (remote URL)</option>
   </select>
   <div id="mcp-stdio-fields">
-    <label class="field-label">${t("Command")}</label>
+    <label class="field-label">Command</label>
     <input id="mcp-command" value="${escHtml(e.command ?? "")}" placeholder="npx" />
-    <label class="field-label">${t("Args (one per line)")}</label>
+    <label class="field-label">Args (one per line)</label>
     <textarea id="mcp-args" class="ta" style="height:60px" placeholder="-y&#10;@modelcontextprotocol/server-foo">${escHtml((e.args ?? []).join("\n"))}</textarea>
-    <label class="field-label">${t("Env (KEY=VALUE, one per line)")}</label>
+    <label class="field-label">Env (KEY=VALUE, one per line)</label>
     <textarea id="mcp-env" class="ta" style="height:60px" placeholder="API_KEY=xxx">${escHtml(kvToLines(e.env))}</textarea>
-    <label class="field-label">${t("cwd")}</label>
+    <label class="field-label">cwd</label>
     <input id="mcp-cwd" value="${escHtml(e.cwd ?? "")}" />
   </div>
   <div id="mcp-http-fields">
-    <label class="field-label">${t("URL")}</label>
+    <label class="field-label">URL</label>
     <input id="mcp-url" value="${escHtml(e.url ?? "")}" placeholder="https://example.com/mcp" />
-    <label class="field-label">${t("Headers (KEY: VALUE, one per line)")}</label>
+    <label class="field-label">Headers (KEY: VALUE, one per line)</label>
     <textarea id="mcp-headers" class="ta" style="height:60px" placeholder="Authorization: Bearer \${TOKEN}">${escHtml(kvToLines(e.headers, ": "))}</textarea>
-    <label class="field-label">${t("OAuth (JSON)")}</label>
+    <label class="field-label">OAuth (JSON)</label>
     <textarea id="mcp-oauth" class="ta" style="height:80px" placeholder='{ "clientId": "my-client" }'>${escHtml(oauthJson)}</textarea>
-    <label class="field-label">${t("Auth provider")}</label>
-    <input id="mcp-auth-provider" value="${escHtml(e.auth?.provider ?? "")}" placeholder="openai" title="${t("Send the token of a pi provider instead of using OAuth.")}" />
+    <label class="field-label">Auth provider</label>
+    <input id="mcp-auth-provider" value="${escHtml(e.auth?.provider ?? "")}" placeholder="openai" title="Send the token of a pi provider instead of using OAuth." />
   </div>
-  <label class="field-label">${t("Exposure")}</label>
+  <label class="field-label">Exposure</label>
   <select id="mcp-exposure">
     ${EXPOSURES.map((x) => `<option value="${x}" ${exposure === x ? "selected" : ""}>${x}</option>`).join("")}
   </select>
-  <label class="field-label">${t("Tool exposure (pattern=exposure, one per line)")}</label>
+  <label class="field-label">Tool exposure (pattern=exposure, one per line)</label>
   <textarea id="mcp-tool-exposure" class="ta" style="height:60px" placeholder="search_code=direct&#10;delete_*=hidden">${escHtml(toolExposure)}</textarea>
-  <label class="field-label">${t("Description")}</label>
+  <label class="field-label">Description</label>
   <input id="mcp-description" value="${escHtml(e.description ?? "")}" />
-  <label class="field-label">${t("Timeout (seconds)")}</label>
+  <label class="field-label">Timeout (seconds)</label>
   <input id="mcp-timeout" type="number" min="1" value="${e.timeout ?? ""}" placeholder="60" />
-  <label class="check-label"><input type="checkbox" id="mcp-enabled-server" ${e.enabled === false ? "" : "checked"} /> ${t("Enabled")}</label>
+  <label class="check-label"><input type="checkbox" id="mcp-enabled-server" ${e.enabled === false ? "" : "checked"} /> Enabled</label>
   <div class="btn-row">
-    <button class="btn-primary" data-action="save-mcp"><span class="codicon codicon-save"></span> ${t("Save")}</button>
-    <button class="btn-secondary" data-action="cancel-mcp" title="${t("Cancel")}"><span class="codicon codicon-close"></span></button>
+    <button class="btn-primary" data-action="save-mcp"><span class="codicon codicon-save"></span> Save</button>
+    <button class="btn-secondary" data-action="cancel-mcp" title="Cancel"><span class="codicon codicon-close"></span></button>
   </div>
 </div>`;
     toggleTransport();
@@ -238,23 +237,23 @@ export function renderMcpTab(parent: HTMLElement, data: ServerData) {
       case "save-mcp": {
         const form = readForm();
         if (!form.name.trim()) {
-          showError(parent, t("Server name is required"));
+          showError(parent, "Server name is required");
           return;
         }
         if (form.oauth && form.oauth.trim()) {
           try {
             const parsed = JSON.parse(form.oauth);
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-              showError(parent, t("Invalid OAuth JSON"));
+              showError(parent, "Invalid OAuth JSON");
               return;
             }
           } catch {
-            showError(parent, t("Invalid OAuth JSON"));
+            showError(parent, "Invalid OAuth JSON");
             return;
           }
         }
         if (form.timeout && form.timeout.trim() && !(Number(form.timeout) > 0)) {
-          showError(parent, t("Timeout must be a positive number"));
+          showError(parent, "Timeout must be a positive number");
           return;
         }
         vscode.postMessage({
@@ -279,7 +278,7 @@ export function renderMcpTab(parent: HTMLElement, data: ServerData) {
 function formatTransport(e: { url?: string; command?: string; args?: string[] }): string {
   if (e.url) return e.url;
   if (e.command) return e.command + (e.args?.length ? " " + e.args.join(" ") : "");
-  return t("(no transport)");
+  return "(no transport)";
 }
 
 function kvToLines(kv: Record<string, string> | undefined, sep = "="): string {

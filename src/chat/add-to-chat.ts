@@ -5,7 +5,6 @@
 import { relative } from "node:path";
 import { homedir } from "node:os";
 import * as vscode from "vscode";
-import { t } from "../i18n.ts";
 
 interface ChatTarget {
   post(msg: unknown): void;
@@ -48,7 +47,7 @@ function displayPath(uri: vscode.Uri): string {
 }
 
 function toastNoChat(): void {
-  void vscode.window.showInformationMessage(t("Pi: Open a Pi Chat first to use this command."));
+  void vscode.window.showInformationMessage("Pi: Open a Pi Chat first to use this command.");
 }
 
 function appendToChat(target: ChatTarget, text: string): void {
@@ -59,11 +58,11 @@ function appendToChat(target: ChatTarget, text: string): void {
 export async function addSelectionToChat(): Promise<void> {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
-    void vscode.window.showInformationMessage(t("Pi: No active editor to add."));
+    void vscode.window.showInformationMessage("Pi: No active editor to add.");
     return;
   }
   if (editor.selection.isEmpty) {
-    void vscode.window.showInformationMessage(t("Pi: Make a selection in the editor first."));
+    void vscode.window.showInformationMessage("Pi: Make a selection in the editor first.");
     return;
   }
   const target = await resolveTarget();
@@ -87,7 +86,7 @@ export async function addFileToChat(uri?: vscode.Uri): Promise<void> {
   if (!targetUri) {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
-      void vscode.window.showInformationMessage(t("Pi: No active editor to add."));
+      void vscode.window.showInformationMessage("Pi: No active editor to add.");
       return;
     }
     targetUri = editor.document.uri;

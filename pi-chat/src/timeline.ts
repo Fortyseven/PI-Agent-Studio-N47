@@ -1,5 +1,4 @@
 import { el, messagesEl, messagesInner } from "./globals";
-import { t } from "./i18n";
 
 const railEl = document.getElementById("timeline-rail");
 let popoverEl: HTMLElement | null = null;
@@ -69,7 +68,7 @@ function renderTimeline(list: TimelineEntry[]) {
     const idx = promptIdx++;
     const dot = el("button", "timeline-dot");
     dot.type = "button";
-    dot.setAttribute("aria-label", t("Prompt timeline"));
+    dot.setAttribute("aria-label", "Prompt timeline");
     dot.addEventListener("click", function () {
       if (e.row) e.row.scrollIntoView({ block: "start", behavior: "smooth" });
     });
@@ -86,7 +85,7 @@ function renderTimeline(list: TimelineEntry[]) {
       row.appendChild(dd);
       const main = el("div", "timeline-pop-main");
       const txt = el("div", "timeline-pop-text");
-      txt.textContent = e.text || t("(empty prompt)");
+      txt.textContent = e.text || "(empty prompt)";
       main.appendChild(txt);
       row.appendChild(main);
       row.addEventListener("click", function () {

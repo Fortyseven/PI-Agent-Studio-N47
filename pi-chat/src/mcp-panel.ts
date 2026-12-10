@@ -1,5 +1,4 @@
 import { el, hideTooltip, showTooltip, vscode } from "./globals";
-import { t } from "./i18n";
 
 interface McpServerStatus {
   name: string;
@@ -40,7 +39,7 @@ function renderRows(): void {
 
   if (lastServers.length === 0) {
     const empty = el("div", "mcp-empty");
-    empty.textContent = t("No MCP servers configured. Add servers in pi's MCP settings.");
+    empty.textContent = "No MCP servers configured. Add servers in pi's MCP settings.";
     body.appendChild(empty);
     return;
   }
@@ -51,8 +50,8 @@ function renderRows(): void {
 
     const label = stateLabel(s);
     const dot = el("span", stateDotClass(s));
-    dot.setAttribute("aria-label", t(label));
-    dot.addEventListener("mouseenter", () => showTooltip(dot, t(label)));
+    dot.setAttribute("aria-label", label);
+    dot.addEventListener("mouseenter", () => showTooltip(dot, label));
     dot.addEventListener("mouseleave", hideTooltip);
     row.appendChild(dot);
 
@@ -63,12 +62,12 @@ function renderRows(): void {
     nameLine.appendChild(nameEl);
 
     const st = el("span", "mcp-state mcp-state-" + label);
-    st.textContent = t(label);
+    st.textContent = label;
     nameLine.appendChild(st);
     main.appendChild(nameLine);
 
     const parts: string[] = [];
-    if (s.tools) parts.push(t("{0} tools", s.tools));
+    if (s.tools) parts.push(`${s.tools} tools`);
     if (s.exposure) parts.push(s.exposure);
     if (parts.length) {
       const meta = el("span", "mcp-meta");
@@ -87,8 +86,8 @@ function renderRows(): void {
     row.appendChild(main);
 
     const reconnect = el("button", "mcp-icon-btn") as HTMLButtonElement;
-    reconnect.setAttribute("aria-label", t("Reconnect"));
-    reconnect.addEventListener("mouseenter", () => showTooltip(reconnect, t("Reconnect")));
+    reconnect.setAttribute("aria-label", "Reconnect");
+    reconnect.addEventListener("mouseenter", () => showTooltip(reconnect, "Reconnect"));
     reconnect.addEventListener("mouseleave", hideTooltip);
     reconnect.innerHTML = '<span class="codicon codicon-refresh"></span>';
     reconnect.addEventListener("click", function () {
@@ -107,11 +106,11 @@ function buildPopover(): void {
 
   const head = el("div", "mcp-drawer-head");
   const title = el("span", "mcp-drawer-title");
-  title.textContent = t("MCP Servers");
+  title.textContent = "MCP Servers";
   head.appendChild(title);
   const close = el("button", "mcp-icon-btn") as HTMLButtonElement;
-  close.setAttribute("aria-label", t("Close"));
-  close.addEventListener("mouseenter", () => showTooltip(close, t("Close")));
+  close.setAttribute("aria-label", "Close");
+  close.addEventListener("mouseenter", () => showTooltip(close, "Close"));
   close.addEventListener("mouseleave", hideTooltip);
   close.innerHTML = '<span class="codicon codicon-discard"></span>';
   close.addEventListener("click", closeMcpDrawer);

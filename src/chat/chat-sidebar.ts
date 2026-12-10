@@ -11,7 +11,6 @@ import { homedir } from "node:os";
 import { sep } from "node:path";
 import * as vscode from "vscode";
 import type { BridgeConfig } from "../bridge/types.ts";
-import { getLocale, t } from "../i18n.ts";
 import { resolveUiMode } from "../ui-mode.ts";
 import { getChatWebviewHtml, resolveChatBackground } from "./chat-webview.ts";
 import { createChatSession, type ChatHost, type ChatSession } from "./chat-session.ts";
@@ -81,7 +80,6 @@ function getChatHtml(webview: vscode.Webview): string {
     homedir(),
     sep,
     cfg.get<number>("chatFontSize"),
-    getLocale(),
     cfg.get<string>("chatMermaidTheme"),
     resolveChatBackground(webview, cfg.get<string>("chatBackgroundImage")),
     cfg.get<number>("chatBackgroundOpacity"),
@@ -91,10 +89,9 @@ function getChatHtml(webview: vscode.Webview): string {
 }
 
 function getStarterHtml(): string {
-  const zh = getLocale() === "zh-cn";
   const nonce = "starter" + Math.random().toString(36).slice(2) + Date.now().toString(36);
   return `<!DOCTYPE html>
-<html lang="${zh ? "zh-cn" : "en"}">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -120,8 +117,8 @@ button:hover { background: var(--vscode-button-hoverBackground); }
 </head>
 <body>
 <div class="title">Pi Chat</div>
-<div class="hint">${zh ? "点击开始，Pi 将在后台启动一个会话。" : "Start a session to chat with Pi."}</div>
-<button id="start">${zh ? "开始聊天" : "Start Chat"}</button>
+<div class="hint">Start a session to chat with Pi.</div>
+<button id="start">Start Chat</button>
 <script nonce="${nonce}">
 const vscode = acquireVsCodeApi();
 document.getElementById("start").addEventListener("click", () => vscode.postMessage({ type: "startSession" }));
@@ -210,10 +207,7 @@ export function createChatSidebarViewProvider(
                 .get<string>("chatSendShortcut") ?? "enter",
           });
         }
-        if (
-          e.affectsConfiguration("pi-agent-studio.language") ||
-          e.affectsConfiguration("pi-agent-studio.chatMermaidTheme")
-        ) {
+        if (e.affectsConfiguration("pi-agent-studio.chatMermaidTheme")) {
           if (sidebarState?.session) {
             webviewView.webview.html = getChatHtml(webviewView.webview);
             sidebarState.session.attach(host);
@@ -246,10 +240,10 @@ export function createChatSidebarViewProvider(
 export async function openSidebarChat(opts: SidebarChatOptions): Promise<void> {
   if (resolveUiMode() !== "sidebar") {
     const pick = await vscode.window.showWarningMessage(
-      t('The sidebar chat requires "pi-agent-studio.ui": "sidebar".'),
-      t("Open VS Code settings"),
+      'The sidebar chat requires "pi-agent-studio.ui": "sidebar".',
+      "Open VS Code settings",
     );
-    if (pick === t("Open VS Code settings")) {
+    if (pick === "Open VS Code settings") {
       await vscode.commands.executeCommand("workbench.action.openSettings", "pi-agent-studio.ui");
     }
     return;
@@ -275,7 +269,7 @@ export async function openSidebarChat(opts: SidebarChatOptions): Promise<void> {
   if (opts.newSession) {
     if (session.sessionFile) {
       if (session.streaming) {
-        void vscode.window.showWarningMessage(t("Stop the agent before starting a new session."));
+        void vscode.window.showWarningMessage("Stop the agent before starting a new session.");
         return;
       }
       await session.newSession();
@@ -286,17 +280,15 @@ export async function openSidebarChat(opts: SidebarChatOptions): Promise<void> {
 
   if (opts.sessionFile && session.sessionFile !== opts.sessionFile) {
     if (session.streaming) {
-      void vscode.window.showWarningMessage(t("Stop the agent before switching sessions."));
+      void vscode.window.showWarningMessage("Stop the agent before switching sessions.");
       return;
     }
     const choice = await vscode.window.showWarningMessage(
-      t(
-        "Switch the sidebar chat to the selected session? The current conversation stays open in the background.",
-      ),
+      "Switch the sidebar chat to the selected session? The current conversation stays open in the background.",
       { modal: true },
-      t("Switch"),
+      "Switch",
     );
-    if (choice !== t("Switch")) return;
+    if (choice !== "Switch") return;
     await session.switchTo(opts.sessionFile);
   }
   void view.show(true);

@@ -1,6 +1,5 @@
 import type { RenderRule } from "markdown-it/lib/renderer.mjs";
 import { hideTooltip, PI_MERMAID_THEME, showToast, showTooltip, vscode } from "./globals";
-import { t } from "./i18n";
 
 let mermaidReady: Promise<typeof import("mermaid")> | null = null;
 let katexReady: Promise<typeof import("katex")> | null = null;
@@ -234,7 +233,7 @@ async function saveDiagram(
       data: dataUrl.slice(dataUrl.indexOf(",") + 1),
     });
   } catch {
-    showToast(t("Failed to export diagram as {0}", format.toUpperCase()), "error");
+    showToast(`Failed to export diagram as ${format.toUpperCase()}`, "error");
   } finally {
     btn.disabled = false;
   }
@@ -260,8 +259,8 @@ function attachSaveControls(node: HTMLElement, src: string): void {
     });
     bar.appendChild(btn);
   };
-  makeBtn("SVG", t("Save as SVG"), (btn) => void saveDiagram("svg", src, btn));
-  makeBtn("PNG", t("Save as PNG"), (btn) => void saveDiagram("png", src, btn));
+  makeBtn("SVG", "Save as SVG", (btn) => void saveDiagram("svg", src, btn));
+  makeBtn("PNG", "Save as PNG", (btn) => void saveDiagram("png", src, btn));
   node.appendChild(bar);
 }
 

@@ -43,7 +43,6 @@ import {
 } from "./globals";
 import { showRewindConfirm, tipBtn } from "./rewind";
 import { enhance } from "./enhance";
-import { t } from "./i18n";
 import { scheduleTimelineRebuild as scheduleTimelineRebuildRaw, clearTimeline } from "./timeline";
 
 // ---- message DOM ----
@@ -94,10 +93,10 @@ export function addUserMessage(text: string, images?: any[]) {
     bubble.classList.add("is-collapsible");
     const btn = el("button", "expand-btn");
     btn.type = "button";
-    btn.textContent = t("Show more");
+    btn.textContent = "Show more";
     btn.addEventListener("click", function () {
       const expanded = bubble.classList.toggle("is-expanded");
-      btn.textContent = expanded ? t("Show less") : t("Show more");
+      btn.textContent = expanded ? "Show less" : "Show more";
     });
     row.appendChild(btn);
   }
@@ -129,12 +128,12 @@ export function addCompactionMessage(m: any) {
   det.className = "compaction-block";
   const summ = document.createElement("summary");
   const label = el("span", "compaction-label");
-  label.textContent = t("[compaction]");
+  label.textContent = "[compaction]";
   summ.appendChild(label);
   const tokensBefore = m && typeof m.tokensBefore === "number" ? m.tokensBefore : null;
   summ.appendChild(
     document.createTextNode(
-      t("Compacted from {0} tokens", tokensBefore != null ? tokensBefore.toLocaleString() : "?"),
+      `Compacted from ${tokensBefore != null ? tokensBefore.toLocaleString() : "?"} tokens`,
     ),
   );
   det.appendChild(summ);
@@ -156,14 +155,14 @@ export function addCompactionPlaceholder() {
   det.setAttribute("open", "");
   const summ = document.createElement("summary");
   const label = el("span", "compaction-label");
-  label.textContent = t("[compaction]");
+  label.textContent = "[compaction]";
   summ.appendChild(label);
-  summ.appendChild(document.createTextNode(" " + t("Compacting…")));
+  summ.appendChild(document.createTextNode(" " + "Compacting…"));
   const spin = el("span", "tool-status is-running");
   summ.appendChild(spin);
   det.appendChild(summ);
   const body = el("div", "compaction-body");
-  body.textContent = t("Summarizing conversation…");
+  body.textContent = "Summarizing conversation…";
   det.appendChild(body);
   row.appendChild(det);
   renderTarget.appendChild(row);
@@ -196,7 +195,7 @@ export function addBtwPlaceholder(question: string, model?: string) {
   det.setAttribute("open", "");
   const summ = document.createElement("summary");
   const label = el("span", "btw-label");
-  label.textContent = t("[btw]");
+  label.textContent = "[btw]";
   summ.appendChild(label);
   const q = el("span", "btw-q");
   q.textContent = question || "";
@@ -206,12 +205,12 @@ export function addBtwPlaceholder(question: string, model?: string) {
   summ.appendChild(spin);
   det.appendChild(summ);
   const body = el("div", "btw-body btw-loading-text");
-  body.textContent = t("Answering") + (model ? " " + t("with {0}", model) : "") + "\u2026";
+  body.textContent = "Answering" + (model ? " " + `with ${model}` : "") + "\u2026";
   det.appendChild(body);
   row.appendChild(det);
   renderTarget.appendChild(row);
   pendingBtwBlockRef = row;
-  setBtwStatus(t("Answering /btw") + (model ? " " + t("with {0}", model) : "") + "\u2026");
+  setBtwStatus("Answering /btw" + (model ? " " + `with ${model}` : "") + "\u2026");
   scheduleScroll();
 }
 
@@ -251,7 +250,7 @@ export function showBtwError(message: string) {
   setBtwLoading(false);
   setBtwStatus(null);
   const eb = el("div", "error-banner");
-  eb.textContent = message || t("Error");
+  eb.textContent = message || "Error";
   messagesInner.appendChild(eb);
   scrollToBottom();
 }
@@ -370,19 +369,17 @@ export function applyAssistantStopError(
 ) {
   if (stopReason === "length") {
     appendAssistantError(
-      t(
-        "Error: Model stopped because it reached the maximum output token limit. The response may be incomplete.",
-      ),
+      "Error: Model stopped because it reached the maximum output token limit. The response may be incomplete.",
     );
   } else if (stopReason === "error") {
-    const em = errorMessage || t("Unknown error");
+    const em = errorMessage || "Unknown error";
     if (assistantHasToolCalls()) markAssistantToolErrors(em);
-    else appendAssistantError(t("Error: {0}", em));
+    else appendAssistantError(`Error: ${em}`);
   } else if (stopReason === "aborted") {
     const am =
       retryCount > 0
-        ? t("Aborted after {0} retry attempt{1}", retryCount, retryCount > 1 ? "s" : "")
-        : t("Operation aborted");
+        ? `Aborted after ${retryCount} retry attempt${retryCount > 1 ? "s" : ""}`
+        : "Operation aborted";
     if (assistantHasToolCalls()) markAssistantToolErrors(am);
     else appendAssistantError(am);
   }
@@ -417,7 +414,7 @@ export function createBlock(type: string): any {
     det.setAttribute("open", "");
     const tSumm = document.createElement("summary");
     const tLabel = el("span", "thinking-label");
-    tLabel.textContent = t("Thinking");
+    tLabel.textContent = "Thinking";
     tSumm.appendChild(tLabel);
     det.appendChild(tSumm);
     const body = el("div", "thinking-body");
@@ -433,7 +430,7 @@ export function createBlock(type: string): any {
   const head = document.createElement("summary");
   head.className = "tool-head";
   const name = el("span", "tool-name");
-  name.textContent = t("tool");
+  name.textContent = "tool";
   const summary = el("span", "tool-summary");
   const st = el("span", "tool-status");
   head.appendChild(name);
@@ -497,10 +494,10 @@ export function applyTextCollapsible(b: any): void {
   textEl.classList.add("is-collapsible");
   const btn = el("button", "expand-btn");
   btn.type = "button";
-  btn.textContent = t("Show more");
+  btn.textContent = "Show more";
   btn.addEventListener("click", function () {
     const expanded = textEl.classList.toggle("is-expanded");
-    btn.textContent = expanded ? t("Show less") : t("Show more");
+    btn.textContent = expanded ? "Show less" : "Show more";
   });
   const host = b.el ? b.el.parentNode : textEl.parentNode;
   const ref = b.el ? b.el.nextSibling : textEl.nextSibling;
@@ -514,7 +511,7 @@ export function setClamped(preEl: HTMLElement, text: string): void {
   text = typeof text === "string" ? text : "";
   if (text.length > MAX_INLINE) {
     preEl.textContent =
-      text.slice(0, MAX_INLINE) + t(" ... (truncated, {0} more chars)", text.length - MAX_INLINE);
+      text.slice(0, MAX_INLINE) + ` ... (truncated, ${text.length - MAX_INLINE} more chars)`;
   } else {
     preEl.textContent = text;
   }
@@ -737,7 +734,7 @@ export function formatToolSummary(name: string, args: any): string {
     let cmd = toolStr(args.command);
     if (cmd.length > 80) cmd = cmd.slice(0, 80) + "\u2026";
     s = cmd || "...";
-    if (args.timeout) s += t(" (timeout {0}s)", args.timeout);
+    if (args.timeout) s += ` (timeout ${args.timeout}s)`;
   } else if (name === "read") {
     s = shortenToolPath(toolPathArg(args)) || "...";
     const rng = formatReadRange(args);
@@ -746,29 +743,24 @@ export function formatToolSummary(name: string, args: any): string {
     s = shortenToolPath(toolPathArg(args)) || "...";
   } else if (name === "ls") {
     s = shortenToolPath(toolStr(args.path) || ".");
-    if (args.limit != null) s += t(" (limit {0})", args.limit);
+    if (args.limit != null) s += ` (limit ${args.limit})`;
   } else if (name === "find") {
-    s = toolStr(args.pattern) + " " + t("in") + " " + shortenToolPath(toolStr(args.path) || ".");
-    if (args.limit != null) s += t(" (limit {0})", args.limit);
+    s = toolStr(args.pattern) + " " + "in" + " " + shortenToolPath(toolStr(args.path) || ".");
+    if (args.limit != null) s += ` (limit ${args.limit})`;
   } else if (name === "grep") {
     s =
-      "/" +
-      toolStr(args.pattern) +
-      "/ " +
-      t("in") +
-      " " +
-      shortenToolPath(toolStr(args.path) || ".");
+      "/" + toolStr(args.pattern) + "/ " + "in" + " " + shortenToolPath(toolStr(args.path) || ".");
     if (args.glob) s += " (" + toolStr(args.glob) + ")";
-    if (args.limit != null) s += " " + t("limit {0}", args.limit);
+    if (args.limit != null) s += " " + `limit ${args.limit}`;
   } else if (name === "todo") {
     s = toolStr(args.action) || "...";
   } else if (name === "subagent") {
     if (args && args.tasks && args.tasks.length) {
       s =
-        t("parallel") +
+        "parallel" +
         " \u00b7 " +
         args.tasks.length +
-        (args.tasks.length > 1 ? " " + t("tasks") : " " + t("task"));
+        (args.tasks.length > 1 ? " " + "tasks" : " " + "task");
     } else if (args && args.agent) {
       s = args.agent;
       let ttl = args.title ? String(args.title) : "";
@@ -776,12 +768,12 @@ export function formatToolSummary(name: string, args: any): string {
         ttl = args.task.length > 60 ? args.task.slice(0, 60) + "\u2026" : args.task;
       if (ttl) s += " \u00b7 " + ttl;
     } else {
-      s = t("subagent");
+      s = "subagent";
     }
   } else if (name === "questionnaire") {
     const qs = args && Array.isArray(args.questions) ? args.questions.length : 0;
-    if (qs > 0) s = String(qs) + (qs > 1 ? " " + t("questions") : " " + t("question"));
-    else s = t("questionnaire");
+    if (qs > 0) s = String(qs) + (qs > 1 ? " " + "questions" : " " + "question");
+    else s = "questionnaire";
   } else if (name.startsWith("mcp__")) {
     s = mcpArgsPreview(args);
   }
@@ -1152,9 +1144,9 @@ export function detectCacheMiss(usage: any, modelId: string, ts: number): any {
   const idleMs = typeof ts === "number" && typeof prevTurn.ts === "number" ? ts - prevTurn.ts : 0;
   const modelChanged = !!modelId && !!prevTurn.modelId && modelId !== prevTurn.modelId;
   let label: string;
-  if (modelChanged) label = t("Cache miss after model switch");
-  else if (idleMs >= 300000) label = t("Cache miss after {0}m idle", Math.round(idleMs / 60000));
-  else label = t("Cache miss");
+  if (modelChanged) label = "Cache miss after model switch";
+  else if (idleMs >= 300000) label = `Cache miss after ${Math.round(idleMs / 60000)}m idle`;
+  else label = "Cache miss";
   return { label, missedTokens, missedCost };
 }
 
@@ -1176,7 +1168,7 @@ export function recordCacheUsage(usage: any, modelId: string, ts: number) {
           " \u00b7 " +
           formatTokens(miss.missedTokens) +
           " " +
-          t("tokens re-billed") +
+          "tokens re-billed" +
           costStr,
         "warning",
       );
@@ -1280,7 +1272,7 @@ function renderAgentBody(parent: HTMLElement, r: any): string {
   }
   if (r && r.task) {
     const tLabel = el("div", "sub-section-label");
-    tLabel.textContent = t("Task");
+    tLabel.textContent = "Task";
     parent.appendChild(tLabel);
     const tBody = el("div", "sub-task-text sub-md text-block");
     renderSubMd(tBody, r.task);
@@ -1294,7 +1286,7 @@ function renderAgentBody(parent: HTMLElement, r: any): string {
   const hasCalls = callItems.length > 0;
   if (hasCalls) {
     const sLabel = el("div", "sub-section-label");
-    sLabel.textContent = t("Steps");
+    sLabel.textContent = "Steps";
     parent.appendChild(sLabel);
     for (let i = 0; i < callItems.length; i++) {
       const cdiv = el("div", "sub-toolcall");
@@ -1314,13 +1306,13 @@ function renderAgentBody(parent: HTMLElement, r: any): string {
   }
   if (failed && r.errorMessage) {
     const errDiv = el("div", "sub-error");
-    errDiv.textContent = t("Error: {0}", r.errorMessage);
+    errDiv.textContent = `Error: ${r.errorMessage}`;
     parent.appendChild(errDiv);
   }
   const final = r && r.exitCode === -1 ? "" : getFinalOutput(r.messages || []);
   if (final) {
     const fLabel = el("div", "sub-section-label");
-    fLabel.textContent = t("Result");
+    fLabel.textContent = "Result";
     parent.appendChild(fLabel);
     const mdDiv = el("div", "sub-final sub-md text-block");
     renderMarkdown(mdDiv, final.trim());
@@ -1328,7 +1320,7 @@ function renderAgentBody(parent: HTMLElement, r: any): string {
     applyTextCollapsible({ textEl: mdDiv, el: null });
   } else if (!failed && !hasCalls && !(r && r.task)) {
     const empty = el("div", "sub-empty");
-    empty.textContent = r && r.exitCode === -1 ? t("(running…)") : t("(no output)");
+    empty.textContent = r && r.exitCode === -1 ? "(running…)" : "(no output)";
     parent.appendChild(empty);
   }
   return usageStr;
@@ -1385,7 +1377,7 @@ export function renderSubagentResult(b: any, details: any) {
       }
       const sstatus = el("span", "sub-task-status");
       sstatus.textContent =
-        sr.exitCode === -1 ? t("running") : isFailedSubagent(sr) ? t("failed") : t("done");
+        sr.exitCode === -1 ? "running" : isFailedSubagent(sr) ? "failed" : "done";
       shead.appendChild(sstatus);
       sdet.appendChild(shead);
       const sbody = el("div", "sub-task-body");
@@ -1397,7 +1389,7 @@ export function renderSubagentResult(b: any, details: any) {
     const tus = formatUsage(tu);
     if (tus) {
       const tud = el("div", "sub-total");
-      tud.textContent = t("Total: {0}", tus);
+      tud.textContent = `Total: ${tus}`;
       wrap.appendChild(tud);
     }
     if (b.summaryEl) {
@@ -1405,16 +1397,12 @@ export function renderSubagentResult(b: any, details: any) {
         b.summaryEl,
         pic +
           " " +
-          t("parallel") +
+          "parallel" +
           " \u00b7 " +
           done +
           "/" +
           results.length +
-          (running > 0
-            ? " " + t("running")
-            : fail > 0
-              ? " (" + t("{0} failed", fail) + ")"
-              : " " + t("done")),
+          (running > 0 ? " " + "running" : fail > 0 ? " (" + `${fail} failed` + ")" : " " + "done"),
       );
     }
   } else {
@@ -1450,7 +1438,7 @@ export function hydrateMessages(list: any[]) {
     rebuildCtxRingTooltip();
     return;
   }
-  setStatus(t("Loading history…"));
+  setStatus("Loading history…");
   let i = 0;
   const CHUNK = 8;
   function step() {
@@ -1483,7 +1471,7 @@ export function resetHistoryBlock(available: boolean) {
   det.className = "history-block";
   const summ = document.createElement("summary");
   const label = el("span", "history-label");
-  label.textContent = t("Show earlier compacted messages");
+  label.textContent = "Show earlier compacted messages";
   summ.appendChild(label);
   det.appendChild(summ);
   const body = el("div", "history-body");
@@ -1494,7 +1482,7 @@ export function resetHistoryBlock(available: boolean) {
     historyRequested = true;
     body.textContent = "";
     const loadEl = el("div", "history-loading");
-    loadEl.textContent = t("Loading history…");
+    loadEl.textContent = "Loading history…";
     body.appendChild(loadEl);
     vscode.postMessage({ type: "requestHistory" });
   });
@@ -1532,7 +1520,7 @@ export function renderHistoryBlock(list: any[]) {
       } else {
         if (!list || !list.length) {
           const emptyTip = el("div", "history-empty");
-          emptyTip.textContent = t("No earlier messages.");
+          emptyTip.textContent = "No earlier messages.";
           container.appendChild(emptyTip);
         }
         renderTarget = prevTarget;
@@ -1618,13 +1606,13 @@ export function extractImages(content: any): any[] {
 export function formatDuration(ms: number): string {
   if (typeof ms !== "number" || !isFinite(ms) || ms < 0) return "";
   const s = Math.round(ms / 1000);
-  if (s < 1) return ms > 0 ? t("<1s") : t("0s");
+  if (s < 1) return ms > 0 ? "<1s" : "0s";
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
-  if (h > 0) return t("{0}h {1}m {2}s", h, m, sec);
-  if (m > 0) return t("{0}m {1}s", m, sec);
-  return t("{0}s", sec);
+  if (h > 0) return `${h}h ${m}m ${sec}s`;
+  if (m > 0) return `${m}m ${sec}s`;
+  return `${sec}s`;
 }
 
 export function formatWorkTitle(
@@ -1634,10 +1622,10 @@ export function formatWorkTitle(
   added: number,
   removed: number,
 ): string {
-  let w = turns + " " + (turns === 1 ? t("Turn") : t("Turns"));
+  let w = turns + " " + (turns === 1 ? "Turn" : "Turns");
   if (typeof startTs === "number" && typeof endTs === "number" && endTs >= startTs) {
     const d = formatDuration(endTs - startTs);
-    if (d) w += "  \u00b7  " + t("Worked for {0}", d);
+    if (d) w += "  \u00b7  " + `Worked for ${d}`;
   }
   if (added > 0 || removed > 0) {
     w += "  \u00b7  ";
@@ -1861,7 +1849,7 @@ export function handleEvent(event: any) {
       endToolExecution(event);
       break;
     case "compaction_start":
-      showToast(t("Compacting…"), undefined, true);
+      showToast("Compacting…", undefined, true);
       addCompactionPlaceholder();
       break;
     case "compaction_end":
@@ -1876,15 +1864,15 @@ export function handleEvent(event: any) {
       break;
     case "auto_retry_start":
       setRetryAttempt(event.attempt);
-      showToast(t("Retrying {0}/{1}…", event.attempt, event.maxAttempts), undefined, true);
+      showToast(`Retrying ${event.attempt}/${event.maxAttempts}…`, undefined, true);
       break;
     case "auto_retry_end":
       hideToast();
       setRetryAttempt(0);
       if (event.success === false) {
-        const rfe = event.finalError || t("Unknown error");
+        const rfe = event.finalError || "Unknown error";
         const reb = el("div", "error-banner");
-        reb.textContent = t("Error: Retry failed after {0} attempts: {1}", event.attempt, rfe);
+        reb.textContent = `Error: Retry failed after ${event.attempt} attempts: ${rfe}`;
         messagesInner.appendChild(reb);
         scrollToBottom();
       }
@@ -1910,7 +1898,7 @@ export function appendUserActions(
   const actions = el("div", "bubble-actions");
   const copyBtn = el("button", "icon-btn");
   copyBtn.type = "button";
-  tipBtn(copyBtn, t("Copy"));
+  tipBtn(copyBtn, "Copy");
   copyBtn.innerHTML = '<span class="codicon codicon-copy"></span>';
   copyBtn.addEventListener("click", function () {
     vscode.postMessage({ type: "copy", text: text || "" });
@@ -1919,35 +1907,35 @@ export function appendUserActions(
 
   const forkBtn = el("button", "icon-btn");
   forkBtn.type = "button";
-  tipBtn(forkBtn, t("Fork"));
+  tipBtn(forkBtn, "Fork");
   forkBtn.innerHTML = '<span class="codicon codicon-repo-forked"></span>';
   forkBtn.addEventListener("click", function () {
     const ts = (bubble as any)._piTs;
     if (state.isStreaming) return;
     if (ts == null) {
-      showToast(t("Message not ready yet."), "info");
+      showToast("Message not ready yet.", "info");
       return;
     }
     showRewindConfirm(
-      t("Fork from this message?"),
-      t("Create a new branch from this message. Current file changes are kept."),
+      "Fork from this message?",
+      "Create a new branch from this message. Current file changes are kept.",
       function () {
         vscode.postMessage({ type: "fork", ts });
       },
-      t("Fork"),
+      "Fork",
     );
   });
   actions.appendChild(forkBtn);
 
   const revertBtn = el("button", "icon-btn");
   revertBtn.type = "button";
-  tipBtn(revertBtn, t("Revert"));
+  tipBtn(revertBtn, "Revert");
   revertBtn.innerHTML = '<span class="codicon codicon-discard"></span>';
   revertBtn.addEventListener("click", function () {
     const ts = (bubble as any)._piTs;
     if (state.isStreaming) return;
     if (ts == null) {
-      showToast(t("Message not ready yet."), "info");
+      showToast("Message not ready yet.", "info");
       return;
     }
     vscode.postMessage({ type: "revert", ts });

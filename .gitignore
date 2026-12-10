@@ -12,4 +12,4 @@ package-lock.json
 .DS_Store
 docs
 .pi/mcp.json
-.playwright-mcp
+.playwright-mcptmp

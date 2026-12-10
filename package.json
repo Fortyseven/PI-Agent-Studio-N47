@@ -44,11 +44,10 @@
     "typebox": "1.3.7",
     "vitest": "^4.1.0"
   },
-  "l10n": "./l10n",
   "contributes": {
     "icons": {
       "pi-logo": {
-        "description": "%pi.icon.piLogo.desc%",
+        "description": "Pi logo icon",
         "default": {
           "fontPath": "assets/fonts/pi-icons.woff2",
           "fontCharacter": "\\F101"
@@ -58,7 +57,7 @@
     "commands": [
       {
         "command": "pi-agent-studio.open",
-        "title": "%pi.cmd.open%",
+        "title": "Pi: Open",
         "icon": {
           "light": "assets/logo-light.svg",
           "dark": "assets/logo.svg"
@@ -66,19 +65,19 @@
       },
       {
         "command": "pi-agent-studio.upgrade",
-        "title": "%pi.cmd.upgrade%"
+        "title": "Pi: Upgrade Pi"
       },
       {
         "command": "pi-agent-studio.openSettingsJson",
-        "title": "%pi.cmd.openSettingsJson%"
+        "title": "Pi: Open Settings (JSON)"
       },
       {
         "command": "pi-agent-studio.openModelsJson",
-        "title": "%pi.cmd.openModelsJson%"
+        "title": "Pi: Open Models (JSON)"
       },
       {
         "command": "pi-agent-studio.openSettings",
-        "title": "%pi.cmd.openSettings%",
+        "title": "Pi: Open Settings",
         "icon": {
           "light": "assets/logo-light.svg",
           "dark": "assets/logo.svg"
@@ -86,7 +85,7 @@
       },
       {
         "command": "pi-agent-studio.openInNewWindow",
-        "title": "%pi.cmd.openInNewWindow%",
+        "title": "Pi: Open in New Window",
         "icon": {
           "light": "assets/logo-light.svg",
           "dark": "assets/logo.svg"
@@ -94,7 +93,7 @@
       },
       {
         "command": "pi-agent-studio.openInFolder",
-        "title": "%pi.cmd.openInFolder%",
+        "title": "Pi: Open Here",
         "icon": {
           "light": "assets/logo-light.svg",
           "dark": "assets/logo.svg"
@@ -102,7 +101,7 @@
       },
       {
         "command": "pi-agent-studio.openInSidebar",
-        "title": "%pi.cmd.openInSidebar%",
+        "title": "Pi: Open in Sidebar",
         "icon": {
           "light": "assets/logo-light.svg",
           "dark": "assets/logo.svg"
@@ -110,15 +109,15 @@
       },
       {
         "command": "pi-agent-studio.addSelectionToChat",
-        "title": "%pi.cmd.addSelectionToChat%"
+        "title": "Add Selection to Pi Chat"
       },
       {
         "command": "pi-agent-studio.addFileToChat",
-        "title": "%pi.cmd.addFileToChat%"
+        "title": "Add File to Pi Chat"
       },
       {
         "command": "pi-agent-studio.generateGitCommitMessage",
-        "title": "%pi.cmd.generateGitCommitMessage%",
+        "title": "Generate Commit Message with Pi",
         "icon": {
           "light": "assets/logo-light.svg",
           "dark": "assets/logo.svg"
@@ -126,7 +125,7 @@
       },
       {
         "command": "pi-agent-studio.abortGitCommitMessage",
-        "title": "%pi.cmd.abortGitCommitMessage%",
+        "title": "Generate Commit Message with Pi - Stop",
         "icon": "$(debug-stop)"
       }
     ],
@@ -194,12 +193,12 @@
       "activitybar": [
         {
           "id": "pi",
-          "title": "%pi.activitybar.title%",
+          "title": "Pi",
           "icon": "assets/logo.svg"
         },
         {
           "id": "pi-chat",
-          "title": "%pi.chatContainer.title%",
+          "title": "Pi Chat",
           "icon": "$(comment-discussion)"
         }
       ]
@@ -209,55 +208,40 @@
         {
           "type": "webview",
           "id": "pi-agent-studio.sessions",
-          "name": "%pi.view.sessions%"
+          "name": "Sessions"
         },
         {
           "type": "webview",
           "id": "pi-agent-studio.settings",
-          "name": "%pi.view.settings%"
+          "name": "Settings"
         }
       ],
       "pi-chat": [
         {
           "type": "webview",
           "id": "pi-agent-studio.chatSidebar",
-          "name": "%pi.view.chat%",
+          "name": "Chat",
           "when": "config.pi-agent-studio.ui == sidebar"
         }
       ]
     },
     "configuration": {
-      "title": "%pi.config.title%",
+      "title": "Pi",
       "properties": {
-        "pi-agent-studio.language": {
-          "type": "string",
-          "default": "auto",
-          "enum": [
-            "auto",
-            "en",
-            "zh-cn"
-          ],
-          "enumDescriptions": [
-            "%pi.config.language.enumDesc.auto%",
-            "%pi.config.language.enumDesc.en%",
-            "%pi.config.language.enumDesc.zhcn%"
-          ],
-          "description": "%pi.config.language.desc%"
-        },
         "pi-agent-studio.path": {
           "type": "string",
           "default": "",
-          "description": "%pi.config.path.desc%"
+          "description": "Absolute path to the pi binary. Leave empty for auto-detection."
         },
         "pi-agent-studio.bridgeSocket": {
           "type": "string",
           "default": "",
-          "description": "%pi.config.bridgeSocket.desc%"
+          "description": "Bridge endpoint for the local pi bridge server. Empty: random localhost port (default). A number: fixed port. Any other value: Unix socket path (named pipe on Windows), supports {windowId}. Examples: \"8123\", \"/run/user/1000/pi-agent-studio/bridge-{windowId}.sock\", \"\\\\\\.\\\\pipe\\\\pi-agent-studio-{windowId}\"."
         },
         "pi-agent-studio.env": {
           "type": "object",
           "default": {},
-          "description": "%pi.config.env.desc%"
+          "description": "Environment variables to set in the pi terminal session."
         },
         "pi-agent-studio.args": {
           "type": "array",
@@ -265,7 +249,7 @@
             "type": "string"
           },
           "default": [],
-          "description": "%pi.config.args.desc%"
+          "description": "Extra command-line arguments passed to pi."
         },
         "pi-agent-studio.commitLanguage": {
           "type": "string",
@@ -286,24 +270,24 @@
             "Turkish",
             "Polish"
           ],
-          "description": "%pi.config.commitLanguage.desc%"
+          "description": "Language for generated Git commit messages. Default is English."
         },
         "pi-agent-studio.commitMessagePrompt": {
           "type": "string",
           "default": "",
-          "description": "%pi.config.commitMessagePrompt.desc%"
+          "description": "Custom system prompt for commit message generation. If not provided, uses the default prompt."
         },
         "pi-agent-studio.commitModel": {
           "type": "string",
           "default": "",
           "pattern": "^$|^[^/]+/.+$",
-          "patternErrorMessage": "%pi.config.commitModel.patternError%",
-          "description": "%pi.config.commitModel.desc%"
+          "patternErrorMessage": "Format must be \"provider/model\", e.g. \"Zai/glm-5.2\".",
+          "description": "Model used to generate Git commit messages, in \"provider/model\" format (e.g. \"Zai/glm-5.2\")."
         },
         "pi-agent-studio.statusBar": {
           "type": "boolean",
           "default": true,
-          "description": "%pi.config.statusBar.desc%"
+          "description": "Show live VS Code context (active editor, selection, diagnostics) in the pi TUI footer. Disable to stop the bundled bridge from updating the footer."
         },
         "pi-agent-studio.ui": {
           "type": "string",
@@ -314,11 +298,11 @@
           ],
           "default": "terminal",
           "enumDescriptions": [
-            "%pi.config.ui.enumDesc.0%",
-            "%pi.config.ui.enumDesc.1%",
-            "%pi.config.ui.enumDesc.2%"
+            "Launch the pi TUI in an integrated terminal (default).",
+            "Open a webview chat panel backed by a `pi --mode rpc` subprocess.",
+            "Open the chat in a single sidebar chat view."
           ],
-          "description": "%pi.config.ui.desc%"
+          "description": "Interface for opening Pi sessions: terminal, webview chat panel, or sidebar chat."
         },
         "pi-agent-studio.disabledTools": {
           "type": "array",
@@ -332,12 +316,12 @@
             ]
           },
           "default": [],
-          "description": "%pi.config.disabledTools.desc%"
+          "description": "LLM tools registered by bundled extensions to disable (blocklist). Defaults to none (all enabled)."
         },
         "pi-agent-studio.mcp.enabled": {
           "type": "boolean",
           "default": false,
-          "description": "%pi.config.mcp.enabled.desc%"
+          "description": "Enable pi's built-in MCP (Model Context Protocol) support (reads ~/.pi/agent/mcp.json + .pi/mcp.json). When disabled, --no-mcp is passed to pi and no MCP servers are connected."
         },
         "pi-agent-studio.permission.mode": {
           "type": "string",
@@ -347,10 +331,10 @@
           ],
           "default": "AskForApproval",
           "enumDescriptions": [
-            "%pi.config.permission.mode.enumDesc.0%",
-            "%pi.config.permission.mode.enumDesc.1%"
+            "Prompt before running bash commands that match permission.dangerousPatterns.",
+            "No gating — all bash commands run without confirmation."
           ],
-          "description": "%pi.config.permission.mode.desc%"
+          "description": "Permission mode for dangerous bash commands. AskForApproval prompts before matched commands run; FullAccess disables gating."
         },
         "pi-agent-studio.permission.dangerousPatterns": {
           "type": "array",
@@ -398,19 +382,19 @@
             "\\bcolumn\\b.*\\s+-c\\s+\\d+",
             "\\bdate\\b.*\\s+(?:-s|--set)\\b"
           ],
-          "description": "%pi.config.permission.dangerousPatterns.desc%"
+          "description": "Case-insensitive regexes marking a bash command as dangerous (requires approval in AskForApproval mode). User config fully replaces the defaults; an empty array gates nothing."
         },
         "pi-agent-studio.rpcTrace": {
           "type": "boolean",
           "default": false,
-          "description": "%pi.config.rpcTrace.desc%"
+          "description": "Log all RPC traffic (requests, responses, events) and pi stderr to the \"Pi Chat RPC\" Output channel for debugging. Each webview panel is tagged by its panel id prefix."
         },
         "pi-agent-studio.chatFontSize": {
           "type": "number",
           "default": 13,
           "minimum": 8,
           "maximum": 32,
-          "description": "%pi.config.chatFontSize.desc%"
+          "description": "Font size for the webview chat panel. Reopen the panel to apply changes."
         },
         "pi-agent-studio.chatSendShortcut": {
           "type": "string",
@@ -420,10 +404,10 @@
             "ctrlEnter"
           ],
           "enumDescriptions": [
-            "%pi.config.chatSendShortcut.enter%",
-            "%pi.config.chatSendShortcut.ctrlEnter%"
+            "Enter sends, Shift+Enter for newline.",
+            "Ctrl+Enter (Cmd+Enter on macOS) sends, Enter for newline."
           ],
-          "description": "%pi.config.chatSendShortcut.desc%"
+          "description": "Send shortcut for the webview chat input. \"enter\": Enter sends, Shift+Enter inserts a newline. \"ctrlEnter\": Ctrl+Enter (Cmd+Enter on macOS) sends, Enter inserts a newline."
         },
         "pi-agent-studio.chatMermaidTheme": {
           "type": "string",
@@ -436,25 +420,25 @@
             "base"
           ],
           "enumDescriptions": [
-            "%pi.config.chatMermaidTheme.default%",
-            "%pi.config.chatMermaidTheme.neutral%",
-            "%pi.config.chatMermaidTheme.dark%",
-            "%pi.config.chatMermaidTheme.forest%",
-            "%pi.config.chatMermaidTheme.base%"
+            "This is the default theme for all diagrams.",
+            "This theme is great for black and white documents that will be printed.",
+            "This theme goes well with dark-colored elements or dark-mode. To use the dark theme (which changes the theme of the schema itself) with dark-mode (which sets the background), set darkMode to true in your config.",
+            "This theme contains shades of green.",
+            "This is the only theme that can be modified. Use this theme as the base for customizations."
           ],
-          "description": "%pi.config.chatMermaidTheme.desc%"
+          "description": "Mermaid diagram theme for the webview chat panel. Reopen the panel to apply changes."
         },
         "pi-agent-studio.chatBackgroundImage": {
           "type": "string",
           "default": "",
-          "description": "%pi.config.chatBackgroundImage.desc%"
+          "description": "Absolute path to a local image used as the chat panel background. Empty disables the background image. JPG format recommended for smaller size."
         },
         "pi-agent-studio.chatBackgroundOpacity": {
           "type": "number",
           "default": 1,
           "minimum": 0,
           "maximum": 1,
-          "description": "%pi.config.chatBackgroundOpacity.desc%"
+          "description": "Opacity of the chat background image, from 0 (fully transparent) to 1 (opaque). Applies to the chat panel webview only."
         }
       }
     },
@@ -476,7 +460,7 @@
   "badges": [
     {
       "url": "https://img.shields.io/github/stars/JohnnyZ93/pi-agent-studio?style=social",
-      "description": "%pi.badge.stars.desc%",
+      "description": "Star pi-agent-studio on Github",
       "href": "https://github.com/JohnnyZ93/pi-agent-studio"
     }
   ],

@@ -46,7 +46,6 @@ export function getChatWebviewHtml(
   home?: string,
   sep?: string,
   fontSize?: number,
-  lang?: string,
   mermaidTheme?: string,
   bgImage?: string,
   bgOpacity?: number,
@@ -63,7 +62,6 @@ export function getChatWebviewHtml(
     "PI_FONTSIZE_PLACEHOLDER",
     String(fontSize && fontSize > 0 ? Math.round(fontSize) : 13),
   );
-  html = replaceAll(html, "PI_LANG_PLACEHOLDER", escJsString(lang ?? "en"));
   html = replaceAll(html, "PI_MERMAID_THEME_PLACEHOLDER", escJsString(mermaidTheme ?? "default"));
   html = replaceAll(html, "PI_BG_IMAGE_PLACEHOLDER", escJsString(bgImage ?? ""));
   html = replaceAll(
