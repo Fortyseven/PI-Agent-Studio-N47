@@ -1,19 +1,10 @@
-<div align="center">
+# Pi Agent Studio (N47 Fork)
 
-<img src="https://github.com/user-attachments/assets/7cb43959-bb66-4dda-a0ab-f6706412ba72" alt="Pi VSCode Logo" width="120" height="120">
+This is a personal fork of Johnny Zhao's PI Agent Studio.
 
-# Pi Agent Studio
+It is not intended to replace the official version (https://marketplace.visualstudio.com/items?itemName=johnny-zhao.pi-agent-studio).
 
-**A feature-rich VS Code extension for the [pi coding agent](https://pi.dev/) - native terminal TUI or webview chat panel, full editor bridge, and bundled pi extensions (todo, subagent...) out of the box, plus a sessions sidebar and a full settings panel for models, agents, and more** 🔥
-
-English | [简体中文](README.zh-CN.md)
-
-</div>
-
-[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/johnny-zhao.pi-agent-studio?label=VS%20Code%20Marketplace&color=blue)](https://marketplace.visualstudio.com/items?itemName=johnny-zhao.pi-agent-studio)
-[![Open VSX](https://img.shields.io/open-vsx/v/johnny-zhao/pi-agent-studio?label=Open%20VSX&color=purple)](https://open-vsx.org/extension/johnny-zhao/pi-agent-studio)
-[![License](https://img.shields.io/github/license/JohnnyZ93/pi-agent-studio?color=orange&label=License)](https://github.com/JohnnyZ93/pi-agent-studio/blob/main/LICENSE)
-[![Stars](https://img.shields.io/github/stars/JohnnyZ93/pi-agent-studio?style=social)](https://github.com/JohnnyZ93/pi-agent-studio)
+This is maintained for myself, for my own needs. It is not interested in PRs or bug reports. If you want to fork it, you are free to do so, just as I forked the original. Forkin' nuts.
 
 ## Features
 
@@ -48,18 +39,6 @@ English | [简体中文](README.zh-CN.md)
 
 - An API key (or OAuth credential) configured for at least one provider — manage them from the **Models** tab of the Settings panel
 - For MCP support, use pi ≥ 0.99 (built-in MCP) — `Pi: Upgrade Pi` runs `pi update`
-
-## Install
-
-Available on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=johnny-zhao.pi-agent-studio) and [Open VSX](https://open-vsx.org/extension/johnny-zhao/pi-agent-studio):
-
-```bash
-# VS Code / Cursor
-code --install-extension johnny-zhao.pi-agent-studio
-
-# Open VSX (VSCodium, etc.)
-ovsx get johnny-zhao/pi-agent-studio
-```
 
 ## Commands
 
@@ -197,10 +176,6 @@ Useful dev commands:
 - `pnpm lint` — `oxlint . && oxfmt --check .`
 - `pnpm typecheck` — `tsgo --noEmit --skipLibCheck` + `./typecheck.sh` (bridge TS via `tsconfig.bridge.json`)
 - `pnpm vitest run` — run the test suite
-
-## Changelog
-
-See [CHANGELOG.md](./CHANGELOG.md) for release notes.
 
 ## License
 

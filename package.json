@@ -1,38 +1,17 @@
 {
   "name": "pi-agent-studio",
-  "displayName": "Pi Agent Studio",
+  "displayName": "Pi Agent Studio N47",
   "version": "1.4.0",
-  "description": "Feature-rich Pi coding agent for VS Code - native terminal TUI or webview chat panel, full editor bridge, and bundled pi extensions (todo, subagent...) out of the box, plus a sidebar to manage sessions, models, agents, and settings.",
-  "categories": [
-    "AI",
-    "Chat"
-  ],
-  "keywords": [
-    "agent",
-    "ai",
-    "ai-assistant",
-    "anthropic",
-    "chat",
-    "claude",
-    "coding-agent",
-    "gemini",
-    "llm",
-    "openai",
-    "pi",
-    "pi-agent",
-    "pi-coding-agent",
-    "terminal",
-    "tui"
-  ],
+  "description": "Personal fork of Johnny Zhao's PI Agent Studio",
   "bugs": {
-    "url": "https://github.com/JohnnyZ93/pi-agent-studio/issues"
+    "url": "https://github.com/Fortyseven/PI-Agent-Studio-N47/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JohnnyZ93/pi-agent-studio"
+    "url": "https://github.com/Fortyseven/PI-Agent-Studio-N47"
   },
-  "publisher": "johnny-zhao",
+  "publisher": "network47",
   "type": "module",
   "main": "./dist/extension.cjs",
   "scripts": {
