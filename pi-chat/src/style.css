@@ -76,6 +76,9 @@
 .codicon-settings-gear::before {
   content: "\eb51";
 }
+.codicon-lightbulb::before {
+  content: "\ea61";
+}
 :root {
   --chat-fs: 13px;
   --chat-fs-8: calc(var(--chat-fs) * 8 / 13);
@@ -550,6 +553,10 @@ body {
 .toolbar .icon-btn:hover:not(:disabled) {
   opacity: 1;
 }
+.toolbar .icon-btn.is-active {
+  opacity: 1;
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+}
 .toolbar .icon-btn:disabled {
   opacity: 0.35;
 }
@@ -1022,6 +1029,8 @@ body {
   display: flex;
   flex-direction: column;
   font-size: var(--chat-fs-12);
+  color: #008ec2;
+  font-style: italic;
 }
 .thinking-block > summary {
   cursor: pointer;
