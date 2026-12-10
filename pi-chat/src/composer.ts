@@ -50,6 +50,7 @@ import {
   inputHistory,
   getSendShortcut,
   setSendShortcut,
+  setKeepThinkingOpen,
   getModelIcon,
   modelIconHtml,
   serializeRichInput,
@@ -1571,6 +1572,9 @@ window.addEventListener("message", function (e: MessageEvent) {
       break;
     case "sendShortcut":
       setSendShortcut(d.value);
+      break;
+    case "keepThinkingOpen":
+      setKeepThinkingOpen(d.value !== false);
       break;
     case "commands":
       commands.length = 0;

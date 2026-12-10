@@ -70,6 +70,9 @@ export const PI_SEP: string = (window as any).__PI_SEP__ || "/";
 export const PI_WORKSPACE: string = (window as any).__PI_WORKSPACE__ || "";
 export const PI_MERMAID_THEME: string = (window as any).__PI_MERMAID_THEME__ || "default";
 
+// Whether thinking blocks stay expanded when a message ends (user toggle in the toolbar).
+export let keepThinkingOpen: boolean = (window as any).__PI_KEEP_THINKING_OPEN__ !== "false";
+
 let sendShortcut: string = (window as any).__PI_SEND_SHORTCUT__ || "enter";
 export function getSendShortcut(): string {
   return sendShortcut;
@@ -92,6 +95,7 @@ export const newChatBtn = document.getElementById("new-chat-btn") as HTMLButtonE
 export const infoBtn = document.getElementById("info-btn") as HTMLButtonElement;
 export const refreshBtn = document.getElementById("refresh-btn") as HTMLButtonElement;
 export const mcpBtn = document.getElementById("mcp-btn") as HTMLButtonElement;
+export const thinkingOpenBtn = document.getElementById("thinking-open-btn") as HTMLButtonElement;
 export const settingsBtn = document.getElementById("settings-btn") as HTMLButtonElement;
 export const modelWrap = document.getElementById("model-wrap")!;
 export const modelTrigger = document.getElementById("model-trigger") as HTMLButtonElement;
@@ -142,6 +146,7 @@ export const ICON_CHECK = '<span class="codicon codicon-check"></span>';
 export const ICON_INFO = '<span class="codicon codicon-info"></span>';
 export const ICON_REFRESH = '<span class="codicon codicon-refresh"></span>';
 export const ICON_EDIT = '<span class="codicon codicon-edit"></span>';
+export const ICON_LIGHTBULB = '<span class="codicon codicon-lightbulb"></span>';
 export function getEmptyHtml(): string {
   return (
     '<div class="empty">' +
@@ -780,6 +785,20 @@ mcpBtn.addEventListener("mouseenter", function () {
 });
 mcpBtn.addEventListener("mouseleave", hideTooltip);
 
+export function setKeepThinkingOpen(v: boolean): void {
+  keepThinkingOpen = v;
+  thinkingOpenBtn.classList.toggle("is-active", keepThinkingOpen);
+}
+
+thinkingOpenBtn.addEventListener("click", function () {
+  setKeepThinkingOpen(!keepThinkingOpen);
+  vscode.postMessage({ type: "setKeepThinkingOpen", value: keepThinkingOpen });
+});
+thinkingOpenBtn.addEventListener("mouseenter", function () {
+  showTooltip(thinkingOpenBtn, "Keep thinking blocks open");
+});
+thinkingOpenBtn.addEventListener("mouseleave", hideTooltip);
+
 settingsBtn.addEventListener("click", function () {
   vscode.postMessage({ type: "openSettings" });
 });
@@ -809,6 +828,8 @@ refreshBtn.innerHTML = ICON_REFRESH;
 newChatBtn.innerHTML = ICON_PLUS;
 nameBtn.innerHTML = ICON_EDIT;
 attachBtn.innerHTML = ICON_PLUS;
+thinkingOpenBtn.innerHTML = ICON_LIGHTBULB;
+thinkingOpenBtn.classList.toggle("is-active", keepThinkingOpen);
 updateSendButton();
 applyContextUsage(null);
 clearMessages();

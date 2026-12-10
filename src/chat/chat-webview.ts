@@ -51,6 +51,7 @@ export function getChatWebviewHtml(
   bgOpacity?: number,
   sendShortcut?: string,
   workspace?: string,
+  keepThinkingOpen?: boolean,
 ): string {
   const replaceAll = (haystack: string, needle: string, value: string) =>
     haystack.split(needle).join(value);
@@ -71,5 +72,10 @@ export function getChatWebviewHtml(
   );
   html = replaceAll(html, "PI_SENDSHORTCUT_PLACEHOLDER", escJsString(sendShortcut ?? "enter"));
   html = replaceAll(html, "PI_WORKSPACE_PLACEHOLDER", escJsString(workspace ?? ""));
+  html = replaceAll(
+    html,
+    "PI_KEEP_THINKING_OPEN_PLACEHOLDER",
+    keepThinkingOpen !== false ? "true" : "false",
+  );
   return html;
 }

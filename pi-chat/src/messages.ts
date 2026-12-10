@@ -40,6 +40,7 @@ import {
   currentAssistant,
   setCurrentAssistant,
   autoScroll,
+  keepThinkingOpen,
 } from "./globals";
 import { showRewindConfirm, tipBtn } from "./rewind";
 import { enhance } from "./enhance";
@@ -296,7 +297,9 @@ function collapseThinking() {
     const b = currentAssistant.blocks[i];
     if (b && b.type === "thinking") {
       b.el.classList.remove("is-running");
-      if (!b.el._userToggled) b.el.removeAttribute("open");
+      // With keep-thinking-open the block stays where the user left it;
+      // otherwise collapse it at message end unless the user toggled it.
+      if (!keepThinkingOpen && !b.el._userToggled) b.el.removeAttribute("open");
     }
   }
 }

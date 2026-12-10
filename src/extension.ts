@@ -12,6 +12,7 @@ import { createSessionTracker } from "./sessions.ts";
 import { createNewTerminal, isPiTerminal } from "./terminal.ts";
 import { resolveUiMode } from "./ui-mode.ts";
 import { createChatTracker } from "./chat/chat-tracker.ts";
+import { initChatPrefs } from "./chat/chat-prefs.ts";
 import { disposeRpcTrace } from "./chat/rpc-trace.ts";
 
 let extensionUri: vscode.Uri;
@@ -85,6 +86,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   const sessions = createSessionTracker(context);
   const chatTracker = createChatTracker(context);
+  initChatPrefs(context);
   const onTerminalSession = (terminalId: string, sessionFile: string) => {
     sessions.update(terminalId, sessionFile);
   };

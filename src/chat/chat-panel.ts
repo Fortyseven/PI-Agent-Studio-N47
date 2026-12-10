@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import type { BridgeConfig } from "../bridge/types.ts";
 import { ensurePiBinary } from "../pi.ts";
 import { getChatWebviewHtml, resolveChatBackground } from "./chat-webview.ts";
+import { getKeepThinkingOpen } from "./chat-prefs.ts";
 import type { ChatTracker } from "./chat-tracker.ts";
 import type { RpcClient } from "./chat-types.ts";
 import {
@@ -85,6 +86,7 @@ export async function openChatPanel(
     chatCfg.get<number>("chatBackgroundOpacity"),
     chatCfg.get<string>("chatSendShortcut"),
     opts.cwd ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+    getKeepThinkingOpen(),
   );
 
   let disposed = false;
@@ -108,6 +110,7 @@ export async function openChatPanel(
         cfg.get<number>("chatBackgroundOpacity"),
         cfg.get<string>("chatSendShortcut"),
         opts.cwd ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+        getKeepThinkingOpen(),
       );
     }
   });

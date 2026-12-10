@@ -11,6 +11,7 @@ import type { BridgeConfig } from "../bridge/types.ts";
 import { createRpcEnvironment, createRpcShellArgs, ensurePiBinary } from "../pi.ts";
 import { getGitBranch } from "../gitCommit/gitUtils.ts";
 import { readEnabledModelKeys, toggleFavoriteModel } from "../settings/settings-config.ts";
+import { setKeepThinkingOpen } from "./chat-prefs.ts";
 import type {
   ExtensionUiRequest,
   RpcClient,
@@ -766,6 +767,14 @@ export async function createChatSession(
             type: "error",
             message: e instanceof Error ? e.message : String(e),
           });
+        }
+        break;
+      }
+      case "setKeepThinkingOpen": {
+        const value = msg.value !== false;
+        setKeepThinkingOpen(value);
+        for (const s of allSessions) {
+          s.host.postMessage({ type: "keepThinkingOpen", value });
         }
         break;
       }

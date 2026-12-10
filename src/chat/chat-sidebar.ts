@@ -13,6 +13,7 @@ import * as vscode from "vscode";
 import type { BridgeConfig } from "../bridge/types.ts";
 import { resolveUiMode } from "../ui-mode.ts";
 import { getChatWebviewHtml, resolveChatBackground } from "./chat-webview.ts";
+import { getKeepThinkingOpen } from "./chat-prefs.ts";
 import { createChatSession, type ChatHost, type ChatSession } from "./chat-session.ts";
 
 export const SIDEBAR_VIEW_ID = "pi-agent-studio.chatSidebar";
@@ -85,6 +86,7 @@ function getChatHtml(webview: vscode.Webview): string {
     cfg.get<number>("chatBackgroundOpacity"),
     cfg.get<string>("chatSendShortcut"),
     vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+    getKeepThinkingOpen(),
   );
 }
 
