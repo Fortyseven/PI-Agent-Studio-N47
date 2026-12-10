@@ -5,7 +5,7 @@ import { findPiBinary, normalizePiSpawnTarget } from "../pi.ts";
 
 const execFileAsync = promisify(execFile);
 
-const EXTENSION_ID = "johnny-zhao.pi-agent-studio";
+const EXTENSION_ID = "n47.pi-agent-studio";
 
 /**
  * Run a system command resolved from PATH, tolerating Windows shims
@@ -17,16 +17,27 @@ async function execOnPath(
   timeoutMs: number,
 ): Promise<string | undefined> {
   const isWin = process.platform === "win32";
-  const opts = { timeout: timeoutMs, windowsHide: true, encoding: "utf8" as const };
+  const opts = {
+    timeout: timeoutMs,
+    windowsHide: true,
+    encoding: "utf8" as const,
+  };
   try {
     if (!isWin) {
       const { stdout } = await execFileAsync(command, args, opts);
       return stdout.trim();
     }
     const lower = command.toLowerCase();
-    const needsCmd = lower.endsWith(".cmd") || lower.endsWith(".bat") || lower.endsWith(".ps1");
+    const needsCmd =
+      lower.endsWith(".cmd") ||
+      lower.endsWith(".bat") ||
+      lower.endsWith(".ps1");
     if (needsCmd) {
-      const { stdout } = await execFileAsync("cmd.exe", ["/d", "/s", "/c", command, ...args], opts);
+      const { stdout } = await execFileAsync(
+        "cmd.exe",
+        ["/d", "/s", "/c", command, ...args],
+        opts,
+      );
       return stdout.trim();
     }
     // Windows, no extension: try the binary directly (node.exe), then retry
@@ -36,7 +47,11 @@ async function execOnPath(
       const { stdout } = await execFileAsync(command, args, opts);
       return stdout.trim();
     } catch {
-      const { stdout } = await execFileAsync("cmd.exe", ["/d", "/s", "/c", command, ...args], opts);
+      const { stdout } = await execFileAsync(
+        "cmd.exe",
+        ["/d", "/s", "/c", command, ...args],
+        opts,
+      );
       return stdout.trim();
     }
   } catch {
@@ -89,7 +104,11 @@ function execPiShim(
   args: readonly string[],
   timeoutMs: number,
 ): Promise<{ stdout: string; stderr: string }> {
-  const opts = { timeout: timeoutMs, windowsHide: true, encoding: "utf8" as const };
+  const opts = {
+    timeout: timeoutMs,
+    windowsHide: true,
+    encoding: "utf8" as const,
+  };
   const target = normalizePiSpawnTarget(piPath, args);
   return execFileAsync(target.command, target.args, opts) as Promise<{
     stdout: string;
@@ -104,7 +123,9 @@ export async function detectPiVersion(piPath: string): Promise<string> {
   try {
     const { stdout, stderr } = await execPiShim(piPath, ["--version"], 10000);
     if (stderr && stderr.trim()) {
-      console.error(`[pi-agent-studio] detectPiVersion stderr: ${stderr.trim()}`);
+      console.error(
+        `[pi-agent-studio] detectPiVersion stderr: ${stderr.trim()}`,
+      );
     }
     const trimmed = stdout.trim();
     if (trimmed) {
@@ -114,7 +135,10 @@ export async function detectPiVersion(piPath: string): Promise<string> {
       if (last) return last;
     }
   } catch (err) {
-    console.error(`[pi-agent-studio] detectPiVersion failed (piPath=${piPath}):`, err);
+    console.error(
+      `[pi-agent-studio] detectPiVersion failed (piPath=${piPath}):`,
+      err,
+    );
   }
   return "(unknown)";
 }
