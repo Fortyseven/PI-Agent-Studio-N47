@@ -47,6 +47,7 @@
   "not detected": "未检测到",
   "No sessions match \"{0}\"": "没有匹配 \"{0}\" 的会话",
   "Could not infer the package manager for {0}. Choose one to upgrade Pi globally.": "无法推断 {0} 的包管理器。请选择一个来全局升级 Pi。",
+  "Diagram saved to {0}": "图表已保存到 {0}",
   "Open Full Settings": "打开完整设置",
   "Open Pi Settings": "打开 Pi 设置",
   "Open Models settings": "打开模型设置",

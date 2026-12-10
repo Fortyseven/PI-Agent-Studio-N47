@@ -3,12 +3,14 @@
 // WebviewPanel (editor tab) or a WebviewView (sidebar).
 
 import { statSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import * as vscode from "vscode";
 import type { BridgeConfig } from "../bridge/types.ts";
 import { createRpcEnvironment, createRpcShellArgs, ensurePiBinary } from "../pi.ts";
 import { getGitBranch } from "../gitCommit/gitUtils.ts";
+import { t } from "../i18n.ts";
 import { readEnabledModelKeys, toggleFavoriteModel } from "../settings/settings-config.ts";
 import type {
   ExtensionUiRequest,
@@ -378,6 +380,28 @@ export async function createChatSession(
     host.postMessage({ type: "toast", text, ...(kind ? { kind } : {}) });
   }
 
+  /** Save a rendered mermaid diagram sent by the webview: SVG arrives as text,
+   *  PNG as base64. Offers the native save dialog, then writes the file. */
+  async function saveDiagram(msg: any): Promise<void> {
+    const isPng = msg.format === "png";
+    const data = String(msg.data ?? "");
+    if (!data) return;
+    const ext = isPng ? "png" : "svg";
+    const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+    const target = await vscode.window.showSaveDialog({
+      defaultUri: folder ? vscode.Uri.joinPath(folder, `mermaid-diagram.${ext}`) : undefined,
+      filters: { [ext.toUpperCase()]: [ext] },
+    });
+    if (!target) return;
+    try {
+      const bytes = isPng ? Buffer.from(data, "base64") : Buffer.from(data, "utf8");
+      await writeFile(target.fsPath, bytes);
+      toast(t("Diagram saved to {0}", target.fsPath), "success");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), "error");
+    }
+  }
+
   function postMessages(messages: unknown[]): void {
     if (sessionDisposed) return;
     historyLoaded = false;
@@ -714,6 +738,9 @@ export async function createChatSession(
         }
         break;
       }
+      case "saveDiagram":
+        await saveDiagram(msg);
+        break;
       case "setModel":
         try {
           await rpc.setModel(String(msg.provider ?? ""), String(msg.modelId ?? ""));

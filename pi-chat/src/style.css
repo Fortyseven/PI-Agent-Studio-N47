@@ -930,11 +930,42 @@ body {
   white-space: pre;
 }
 .text-block .pi-mermaid {
+  position: relative;
   margin: 0 0 8px;
   border-radius: 4px;
   overflow-x: auto;
   background: #ffffff;
   padding: 8px 10px;
+}
+.pi-mermaid-save {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.text-block .pi-mermaid:hover .pi-mermaid-save {
+  opacity: 1;
+}
+.pi-mermaid-save-btn {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--vscode-button-secondaryForeground, #555);
+  background: var(--vscode-button-secondaryBackground, rgba(0, 0, 0, 0.08));
+}
+.pi-mermaid-save-btn:hover {
+  background: var(--vscode-button-secondaryHoverBackground, rgba(0, 0, 0, 0.16));
+}
+.pi-mermaid-save-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .text-block .pi-mermaid svg {
   max-width: 100%;
