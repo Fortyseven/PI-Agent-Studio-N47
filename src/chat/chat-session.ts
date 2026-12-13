@@ -21,6 +21,12 @@ import type {
   RpcSessionStats,
 } from "./chat-types.ts";
 import { createRpcClient } from "./rpc-client.ts";
+import {
+  captureActiveSelection,
+  formatSelectionBlock,
+  SELECTION_ATTACH_MAX_CHARS,
+  SELECTION_ATTACH_MAX_LINES,
+} from "./selection-context.ts";
 import { mergeBuiltinCommands, parseBuiltin } from "./builtin-commands.ts";
 import { readPiChangelog } from "./pi-changelog.ts";
 
@@ -269,6 +275,27 @@ export async function createChatSession(
   let streaming = false;
   let expectMcpStatus = false;
   let focusInputPending = opts.focusInputOnReady === true;
+
+  // Push the active editor's selection presence to the webview so the
+  // composer can offer the opt-in "attach selection" button (hidden when no
+  // selection exists anywhere). The chip content itself is snapshotted on
+  // demand via the attachSelection message, not pushed live.
+  const selectionDisposables: vscode.Disposable[] = [];
+  function postSelectionState(): void {
+    const snap = captureActiveSelection();
+    host.postMessage({
+      type: "selectionState",
+      selection: snap
+        ? { relPath: snap.relPath, startLine: snap.startLine, endLine: snap.endLine }
+        : null,
+    });
+  }
+  selectionDisposables.push(
+    vscode.window.onDidChangeActiveTextEditor(postSelectionState),
+    vscode.window.onDidChangeTextEditorSelection((e) => {
+      if (e.textEditor === vscode.window.activeTextEditor) postSelectionState();
+    }),
+  );
   let switchedSession = false;
   let historyLoaded = false;
   let historyLoading: Promise<void> | null = null;
@@ -673,11 +700,38 @@ export async function createChatSession(
           host.postMessage({ type: "focusInput" });
         }
         break;
+      case "attachSelection": {
+        const snap = captureActiveSelection();
+        if (!snap) {
+          toast("No editor selection to attach.", "info");
+          break;
+        }
+        const block = formatSelectionBlock(snap, {
+          maxLines: SELECTION_ATTACH_MAX_LINES,
+          maxChars: SELECTION_ATTACH_MAX_CHARS,
+        });
+        const rangeLabel =
+          snap.startLine === snap.endLine
+            ? `${snap.startLine}`
+            : `${snap.startLine}-${snap.endLine}`;
+        host.postMessage({
+          type: "selectionAttached",
+          label: `${snap.relPath}:${rangeLabel}`,
+          block,
+        });
+        break;
+      }
       case "prompt":
         try {
-          if (await handleBuiltin(String(msg.message ?? ""))) break;
+          const rawMessage = String(msg.message ?? "");
+          if (await handleBuiltin(rawMessage)) break;
+          // Prepend an armed selection attachment (if any) so the agent
+          // receives exactly what the composer echoed.
+          const attBlock = (msg.attachment as { block?: unknown } | undefined)?.block;
+          const message =
+            typeof attBlock === "string" && attBlock ? attBlock + rawMessage : rawMessage;
           await rpc.prompt(
-            String(msg.message ?? ""),
+            message,
             msg.streamingBehavior as "steer" | "followUp" | undefined,
             msg.images as RpcImage[] | undefined,
           );
@@ -1021,6 +1075,7 @@ export async function createChatSession(
     msgSub = h.onDidReceiveMessage(
       (m) => void onMessage(m as { type: string; [k: string]: unknown }),
     );
+    postSelectionState();
     void hydrate();
   }
 
@@ -1082,6 +1137,7 @@ export async function createChatSession(
     if (sessionDisposed) return;
     sessionDisposed = true;
     allSessions.delete(session);
+    for (const d of selectionDisposables) d.dispose();
     void rpc.dispose();
   }
 

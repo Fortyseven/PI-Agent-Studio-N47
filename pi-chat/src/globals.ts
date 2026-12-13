@@ -90,6 +90,7 @@ export const queueEl = document.getElementById("queue")!;
 export const inputEl = document.getElementById("input") as HTMLDivElement;
 export const sendBtn = document.getElementById("send") as HTMLButtonElement;
 export const attachBtn = document.getElementById("attach-btn") as HTMLButtonElement;
+export const selectionBtn = document.getElementById("selection-btn") as HTMLButtonElement;
 export const attachPreviewEl = document.getElementById("attach-preview")!;
 export const newChatBtn = document.getElementById("new-chat-btn") as HTMLButtonElement;
 export const infoBtn = document.getElementById("info-btn") as HTMLButtonElement;
@@ -139,6 +140,7 @@ export const scrollBottomBtn = document.getElementById("scroll-bottom-btn")!;
 
 // ---- icon constants ----
 export const ICON_PLUS = '<span class="codicon codicon-add"></span>';
+export const ICON_SELECTION = '<span class="codicon codicon-selection"></span>';
 export const ICON_SEND = '<span class="codicon codicon-send"></span>';
 export const ICON_STOP = '<span class="codicon codicon-debug-stop"></span>';
 export const ICON_TODO = '<span class="codicon codicon-checklist"></span>';
@@ -353,8 +355,20 @@ export function updateSendButton(): void {
     sendBtn.innerHTML = ICON_SEND;
     sendBtn.classList.remove("is-stop");
     sendBtnTip = "Send message";
-    sendBtn.disabled = !serializeRichInput().trim() && !pendingImages.length;
+    sendBtn.disabled = !serializeRichInput().trim() && !pendingImages.length && !pendingSelection;
   }
+}
+
+// ---- selection attachment (opt-in, armed via the composer button) ----
+export interface PendingSelection {
+  /** Formatted markdown block the host prepends to the prompt on send. */
+  block: string;
+  /** Chip label, e.g. "src/foo.ts:42-58". */
+  label: string;
+}
+export let pendingSelection: PendingSelection | null = null;
+export function setPendingSelection(v: PendingSelection | null): void {
+  pendingSelection = v;
 }
 
 export function setStreaming(b: boolean): void {

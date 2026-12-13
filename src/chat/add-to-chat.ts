@@ -2,9 +2,8 @@
 // (as a fenced code block) or a file/folder (as an `@` mention) to the
 // composer input of an already-open webview chat panel or sidebar chat.
 
-import { relative } from "node:path";
-import { homedir } from "node:os";
 import * as vscode from "vscode";
+import { displayPath, extensionLanguage, formatSelectionBlock } from "./selection-context.ts";
 
 interface ChatTarget {
   post(msg: unknown): void;
@@ -31,21 +30,6 @@ async function resolveTarget(): Promise<ChatTarget | undefined> {
   return undefined;
 }
 
-function displayPath(uri: vscode.Uri): string {
-  // asRelativePath handles multi-root workspaces and remote schemes (SSH/WSL)
-  // without dropping to a local-only fsPath; false => omit the workspace
-  // folder prefix so the path stays relative to the containing folder.
-  let p = vscode.workspace.asRelativePath(uri, false);
-  if (uri.scheme === "file") {
-    const home = homedir();
-    const sep = process.platform === "win32" ? "\\" : "/";
-    if (p === uri.fsPath && (p === home || p.startsWith(home + sep)) && p.length > home.length) {
-      p = "~/" + relative(home, p).split("\\").join("/");
-    }
-  }
-  return p.split("\\").join("/");
-}
-
 function toastNoChat(): void {
   void vscode.window.showInformationMessage("Pi: Open a Pi Chat first to use this command.");
 }
@@ -70,14 +54,13 @@ export async function addSelectionToChat(): Promise<void> {
     toastNoChat();
     return;
   }
-  const rel = displayPath(editor.document.uri);
-  const start = editor.selection.start.line + 1;
-  const end = editor.selection.end.line + 1;
-  const text = editor.document.getText(editor.selection);
-  const lang = extensionLanguage(editor.document.uri);
-  const rangeLabel = start === end ? `${start}` : `${start}-${end}`;
-  const fence = "`".repeat(Math.max(3, longestBacktickRun(text) + 1));
-  const block = `**${rel}:${rangeLabel}**\n${fence}${lang}\n${text}\n${fence}\n`;
+  const block = formatSelectionBlock({
+    relPath: displayPath(editor.document.uri),
+    startLine: editor.selection.start.line + 1,
+    endLine: editor.selection.end.line + 1,
+    text: editor.document.getText(editor.selection),
+    lang: extensionLanguage(editor.document.uri),
+  });
   appendToChat(target, block);
 }
 
@@ -97,70 +80,4 @@ export async function addFileToChat(uri?: vscode.Uri): Promise<void> {
     return;
   }
   appendToChat(target, `@${displayPath(targetUri)} `);
-}
-
-function longestBacktickRun(s: string): number {
-  let max = 0;
-  let cur = 0;
-  for (let i = 0; i < s.length; i++) {
-    if (s.charAt(i) === "`") {
-      cur++;
-      if (cur > max) max = cur;
-    } else cur = 0;
-  }
-  return max;
-}
-
-function extensionLanguage(uri: vscode.Uri): string {
-  const ext = uri.path.slice(uri.path.lastIndexOf(".") + 1).toLowerCase();
-  const map: Record<string, string> = {
-    ts: "ts",
-    tsx: "tsx",
-    js: "js",
-    mjs: "js",
-    cjs: "js",
-    jsx: "jsx",
-    json: "json",
-    jsonc: "json",
-    css: "css",
-    scss: "scss",
-    less: "less",
-    html: "html",
-    htm: "html",
-    xml: "xml",
-    svg: "xml",
-    md: "md",
-    markdown: "md",
-    py: "python",
-    rb: "ruby",
-    go: "go",
-    rs: "rust",
-    java: "java",
-    kt: "kotlin",
-    swift: "swift",
-    c: "c",
-    h: "c",
-    cpp: "cpp",
-    cc: "cpp",
-    cxx: "cpp",
-    hpp: "cpp",
-    cs: "csharp",
-    php: "php",
-    sh: "bash",
-    bash: "bash",
-    zsh: "bash",
-    fish: "bash",
-    ps1: "powershell",
-    bat: "bat",
-    cmd: "bat",
-    sql: "sql",
-    yaml: "yaml",
-    yml: "yaml",
-    toml: "toml",
-    ini: "ini",
-    cfg: "ini",
-    vue: "vue",
-    svelte: "svelte",
-  };
-  return map[ext] ?? "";
 }

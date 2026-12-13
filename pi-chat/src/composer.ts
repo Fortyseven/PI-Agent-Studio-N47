@@ -10,7 +10,10 @@ import {
   inputEl,
   sendBtn,
   attachBtn,
+  selectionBtn,
   attachPreviewEl,
+  pendingSelection,
+  setPendingSelection,
   modelWrap,
   modelTrigger,
   modelTriggerLabel,
@@ -630,9 +633,10 @@ function isLocalCommand(msg: string): boolean {
 function sendPrompt(behavior?: string) {
   const msg = serializeRichInput();
   const imgs = pendingImages.slice();
+  const attach = pendingSelection;
   const hasText = !!msg.trim();
   const hasImgs = imgs.length > 0;
-  if (!hasText && !hasImgs) return;
+  if (!hasText && !hasImgs && !attach) return;
   const isLocal = isLocalCommand(msg);
   if (state.isStreaming && isLocal) return;
   const sendImgs =
@@ -649,6 +653,10 @@ function sendPrompt(behavior?: string) {
   historyIndex = -1;
   historyDraft = "";
   clearPendingImages();
+  // The attachment rides along only for real prompts (not local /commands);
+  // the host prepends the same block to the message it sends to pi.
+  const attachmentPayload = !isLocal && attach ? { block: attach.block } : null;
+  if (!attachmentPayload && attach) clearPendingSelection();
   if (state.isStreaming) {
     const steerPayload: any = {
       type: "prompt",
@@ -656,10 +664,11 @@ function sendPrompt(behavior?: string) {
       streamingBehavior: behavior || "steer",
     };
     if (sendImgs) steerPayload.images = sendImgs;
+    if (attachmentPayload) steerPayload.attachment = attachmentPayload;
     vscode.postMessage(steerPayload);
   } else {
     setAutoScroll(true);
-    addUserMessage(msg, sendImgs ?? undefined);
+    addUserMessage(attachmentPayload && attach ? attach.block + msg : msg, sendImgs ?? undefined);
     scrollToBottom();
     if (!isLocal) {
       setStreaming(true);
@@ -668,6 +677,7 @@ function sendPrompt(behavior?: string) {
     }
     const payload: any = { type: "prompt", message: msg };
     if (sendImgs) payload.images = sendImgs;
+    if (attachmentPayload) payload.attachment = attachmentPayload;
     vscode.postMessage(payload);
   }
 }
@@ -794,8 +804,9 @@ function clearPendingImages() {
 
 function renderPendingImages() {
   attachPreviewEl.innerHTML = "";
+  if (pendingSelection) attachPreviewEl.appendChild(renderSelectionChip());
   if (!pendingImages.length) {
-    attachPreviewEl.style.display = "none";
+    attachPreviewEl.style.display = pendingSelection ? "flex" : "none";
     return;
   }
   for (let i = 0; i < pendingImages.length; i++) {
@@ -817,6 +828,58 @@ function renderPendingImages() {
   }
   attachPreviewEl.style.display = "flex";
 }
+
+// ---- selection attachment (opt-in chip) ----
+// The host pushes `selectionState` whenever the active editor's selection
+// changes; the button is visible but inert until clicked, which snapshots
+// the selection via the host into a removable chip. On send the chip's
+// block is prepended to the prompt by the extension host.
+let selectionAvailable = false;
+
+function updateSelectionBtn(): void {
+  selectionBtn.style.display = selectionAvailable || pendingSelection ? "" : "none";
+  selectionBtn.classList.toggle("is-active", !!pendingSelection);
+}
+
+function renderSelectionChip(): HTMLElement {
+  const chip = el("div", "attach-chip");
+  const icon = el("span", "codicon codicon-selection");
+  const label = el("span", "attach-chip-label");
+  label.textContent = pendingSelection ? pendingSelection.label : "";
+  const rm = el("button", "attach-chip-remove") as HTMLButtonElement;
+  rm.type = "button";
+  rm.textContent = "\u00d7";
+  rm.addEventListener("click", function () {
+    clearPendingSelection();
+  });
+  chip.appendChild(icon);
+  chip.appendChild(label);
+  chip.appendChild(rm);
+  return chip;
+}
+
+function clearPendingSelection(): void {
+  setPendingSelection(null);
+  renderPendingImages();
+  updateSelectionBtn();
+  updateSendButton();
+}
+
+selectionBtn.addEventListener("click", function () {
+  if (pendingSelection) {
+    clearPendingSelection();
+    return;
+  }
+  vscode.postMessage({ type: "attachSelection" });
+});
+
+selectionBtn.addEventListener("mouseenter", function () {
+  showTooltip(
+    selectionBtn,
+    pendingSelection ? "Remove attached selection" : "Attach current editor selection",
+  );
+});
+selectionBtn.addEventListener("mouseleave", hideTooltip);
 
 function isImageType(t: string): boolean {
   return typeof t === "string" && t.indexOf("image/") === 0;
@@ -1608,6 +1671,16 @@ window.addEventListener("message", function (e: MessageEvent) {
     }
     case "appendInput":
       appendToInput(d.text || "");
+      break;
+    case "selectionState":
+      selectionAvailable = !!d.selection;
+      updateSelectionBtn();
+      break;
+    case "selectionAttached":
+      setPendingSelection({ block: String(d.block || ""), label: String(d.label || "") });
+      renderPendingImages();
+      updateSelectionBtn();
+      updateSendButton();
       break;
     case "focusInput":
       inputEl.focus();
