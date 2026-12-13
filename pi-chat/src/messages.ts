@@ -511,7 +511,7 @@ export function createBlock(type: string): any {
   return b;
 }
 
-export function renderMarkdown(target: HTMLElement, text: string): void {
+export function renderMarkdown(target: HTMLElement, text: string, skipEnhance = false): void {
   (target as any)._piMd = text;
   try {
     target.innerHTML = md.render(text);
@@ -519,6 +519,7 @@ export function renderMarkdown(target: HTMLElement, text: string): void {
     target.textContent = text;
     return;
   }
+  if (skipEnhance) return;
   void enhance(target);
 }
 
@@ -681,6 +682,41 @@ export function renderWriteContent(argsEl: HTMLElement, args: any) {
   argsEl.appendChild(wrap);
 }
 
+// Throttled live Markdown rendering during streaming. Deltas append to a raw
+// text node for instant feedback; every LIVE_MD_INTERVAL_MS the accumulated
+// text is re-rendered as Markdown (skipping the heavy mermaid/KaTeX enhance
+// step, which runs once at finalization). Partial Markdown from in-flight
+// tokens can look odd for a moment - acceptable at this cadence.
+const LIVE_MD_INTERVAL_MS = 150;
+let liveMdTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Re-renders all in-flight (pending) text blocks as Markdown. Called on a
+ *  throttle tick while streaming; blocks already finalized are skipped. */
+function renderPendingBlocksAsMarkdown(): void {
+  for (let i = 0; i < pendingTexts.length; i++) {
+    const b = pendingTexts[i];
+    if (!b || !b.textEl || b.finalized) continue;
+    if (!b._mdLive) {
+      b._mdLive = true;
+      b._tnode = null;
+      b.textEl.classList.remove("is-streaming");
+      b.textEl.classList.add("is-streaming-md");
+    }
+    renderMarkdown(b.textEl, b.text, true);
+  }
+  scheduleScroll();
+}
+
+/** Schedules a single shared throttle tick that live-renders pending text
+ *  blocks as Markdown (coalesces all deltas arriving within the interval). */
+function scheduleLiveMarkdown(): void {
+  if (liveMdTimer) return;
+  liveMdTimer = setTimeout(() => {
+    liveMdTimer = null;
+    renderPendingBlocksAsMarkdown();
+  }, LIVE_MD_INTERVAL_MS);
+}
+
 export function appendTextDelta(ci: number, delta: string) {
   const b = ensureBlock(ci, "text");
   b.text += delta;
@@ -694,13 +730,16 @@ export function appendTextDelta(ci: number, delta: string) {
     b._pending = true;
     pendingTexts.push(b);
   }
-  if (!b._tnode) {
-    b.textEl.textContent = "";
-    b._tnode = document.createTextNode("");
-    b.textEl.appendChild(b._tnode);
-    b.textEl.classList.add("is-streaming");
+  if (!b._mdLive) {
+    if (!b._tnode) {
+      b.textEl.textContent = "";
+      b._tnode = document.createTextNode("");
+      b.textEl.appendChild(b._tnode);
+      b.textEl.classList.add("is-streaming");
+    }
+    b._tnode.appendData(delta);
   }
-  b._tnode.appendData(delta);
+  scheduleLiveMarkdown();
   scheduleScroll();
 }
 

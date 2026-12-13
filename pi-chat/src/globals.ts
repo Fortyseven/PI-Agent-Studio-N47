@@ -377,8 +377,12 @@ export function finalizeTextBlocks(): void {
     const b = pendingTexts[i];
     b.finalized = true;
     b._pending = false;
+    b._mdLive = false;
     if (b._tnode) b._tnode = null;
-    if (b.textEl) b.textEl.classList.remove("is-streaming");
+    if (b.textEl) {
+      b.textEl.classList.remove("is-streaming");
+      b.textEl.classList.remove("is-streaming-md");
+    }
     renderMarkdown(b.textEl, b.text);
     applyTextCollapsible(b);
   }

@@ -1629,6 +1629,13 @@ body.ctrl-key .tool-block[data-has-file] > .tool-head:hover {
   overflow-y: auto;
 }
 
+/* Live Markdown during streaming: same clamped-scroll behaviour as the raw
+   text phase, but without pre-wrap (rendered HTML manages its own spacing). */
+.text-block.is-streaming-md {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
 .error-banner {
   padding: 6px 10px;
   background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
