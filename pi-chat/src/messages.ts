@@ -21,9 +21,8 @@ import {
   rebuildCtxRingTooltip,
   prevTurn,
   formatTokens,
-  getModelIcon,
-  escHtml,
-  modelIconHtml,
+  showTooltip,
+  hideTooltip,
   shortenToolPath,
   inputHistory,
   clearMessages,
@@ -304,10 +303,44 @@ function collapseThinking() {
   }
 }
 
+// Adds a hover-visible copy icon button to an assistant message row,
+// mirroring the user bubble's decoration: actions and the timestamp share
+// one right-aligned `.bubble-meta` row, actions first. The click handler
+// collects the raw markdown source of the row's direct text blocks (via
+// renderMarkdown's `_piMd`), excluding thinking blocks and tool-call
+// args/results. No-op when the message has no text content.
+function appendAssistantCopyAction(row: HTMLElement) {
+  const blocks = row.querySelectorAll(":scope > .text-block");
+  if (!blocks.length) return;
+  const actions = el("div", "bubble-actions");
+  const copyBtn = el("button", "icon-btn");
+  copyBtn.type = "button";
+  tipBtn(copyBtn, "Copy response");
+  copyBtn.innerHTML = '<span class="codicon codicon-copy"></span>';
+  copyBtn.addEventListener("click", function () {
+    const parts: string[] = [];
+    blocks.forEach(function (b) {
+      const raw = (b as any)._piMd;
+      parts.push(typeof raw === "string" ? raw : b.textContent || "");
+    });
+    vscode.postMessage({ type: "copy", text: parts.join("\n\n") });
+  });
+  actions.appendChild(copyBtn);
+  const meta = el("div", "bubble-meta");
+  meta.appendChild(actions);
+  const timeEl = row.querySelector(":scope > .msg-time");
+  if (timeEl) {
+    row.removeChild(timeEl);
+    meta.appendChild(timeEl);
+  }
+  row.appendChild(meta);
+}
+
 export function endAssistantMessage() {
   collapseThinking();
   finalizeTextBlocks();
   if (currentAssistant) {
+    appendAssistantCopyAction(currentAssistant.el);
     (currentAssistant.el as any)._piModel = currentAssistant.model || "";
     (currentAssistant.el as any)._piTimeEl = currentAssistant.timeEl || null;
     (currentAssistant.el as any)._piHasToolCall = assistantHasToolCalls();
@@ -320,16 +353,21 @@ export function applyLastAssistantModel() {
   const rows = messagesInner.querySelectorAll(".msg.assistant");
   for (let j = 0; j < rows.length; j++) {
     const rr = rows[j] as HTMLElement;
-    if (!(rr as any)._piTimeEl) continue;
+    const timeEl = (rr as any)._piTimeEl as HTMLElement | null;
+    if (!timeEl) continue;
     const ts = (rr as any)._piTs != null ? (rr as any)._piTs : null;
-    const timeStr = ts != null ? formatTime(ts) : "";
-    if (!(rr as any)._piHasToolCall && (rr as any)._piModel) {
-      const icon = getModelIcon((rr as any)._piModel);
-      (rr as any)._piTimeEl.innerHTML =
-        modelIconHtml(icon) + " " + escHtml((rr as any)._piModel) + " \u00b7 " + timeStr;
-    } else {
-      (rr as any)._piTimeEl.textContent = timeStr;
-    }
+    timeEl.textContent = ts != null ? formatTime(ts) : "";
+    // The model name is no longer inline (and loses its icon); it lives in
+    // a hover tooltip on the timestamp instead. Bind listeners once — this
+    // function re-runs for every finished assistant message.
+    const model: string = (rr as any)._piHasToolCall ? "" : (rr as any)._piModel || "";
+    if (!model || timeEl._piModelTip) continue;
+    timeEl._piModelTip = true;
+    timeEl.setAttribute("aria-label", model);
+    timeEl.addEventListener("mouseenter", function () {
+      showTooltip(timeEl, model);
+    });
+    timeEl.addEventListener("mouseleave", hideTooltip);
   }
 }
 
@@ -1647,6 +1685,21 @@ export function formatWorkTitle(
   return w;
 }
 
+// Removes the timestamp from a non-final row collapsed into the work-block
+// body (matching the previous direct-child `.msg-time` behavior), while
+// preserving any `.bubble-meta` row that still carries hover actions.
+function stripWrappedRowTime(sr: HTMLElement) {
+  const meta = sr.querySelector(":scope > .bubble-meta");
+  if (meta) {
+    const t = meta.querySelector(".msg-time");
+    if (t) t.remove();
+    if (!meta.querySelector(".bubble-actions")) meta.remove();
+    return;
+  }
+  const srTime = sr.querySelector(":scope > .msg-time");
+  if (srTime) srTime.remove();
+}
+
 export function wrapWorkSegment(userRow: HTMLElement) {
   if (!userRow || !userRow.parentNode) return;
   const parent = userRow.parentNode;
@@ -1684,11 +1737,18 @@ export function wrapWorkSegment(userRow: HTMLElement) {
   if (finalText) {
     keep.push(finalText);
     let n1 = finalText.nextElementSibling as HTMLElement;
-    if (n1 && n1.classList.contains("expand-btn")) {
+    // Keep the final text's trailing decorations (expand button, timestamp,
+    // and the assistant copy-actions meta row) outside the collapsed body.
+    while (
+      n1 &&
+      (n1.classList.contains("expand-btn") ||
+        n1.classList.contains("msg-time") ||
+        n1.classList.contains("bubble-meta") ||
+        n1.classList.contains("bubble-actions"))
+    ) {
       keep.push(n1);
       n1 = n1.nextElementSibling as HTMLElement;
     }
-    if (n1 && n1.classList.contains("msg-time")) keep.push(n1);
   }
   let hasWork = false;
   for (let s = 0; s < seg.length; s++) {
@@ -1736,8 +1796,7 @@ export function wrapWorkSegment(userRow: HTMLElement) {
           body.appendChild(children[c2] as HTMLElement);
       }
     } else {
-      const srTime = sr.querySelector(":scope > .msg-time");
-      if (srTime) srTime.remove();
+      stripWrappedRowTime(sr);
       body.appendChild(sr);
     }
   }

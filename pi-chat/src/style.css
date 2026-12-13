@@ -2533,21 +2533,30 @@ body.ctrl-key .tool-block[data-has-file] > .tool-head:hover {
   align-self: flex-end;
   min-height: 22px;
 }
-.msg.user .bubble-actions {
+.msg.user .bubble-actions,
+.msg.assistant .bubble-actions {
   display: inline-flex;
   gap: 2px;
   visibility: hidden;
 }
-.msg.user:hover .bubble-actions {
+/* Assistant rows stretch full-width, so right-align the meta row (actions +
+   timestamp) to mirror the user bubble's right-flushed action decorations. */
+.msg.assistant .bubble-meta {
+  align-self: flex-end;
+}
+.msg.user:hover .bubble-actions,
+.msg.assistant:hover .bubble-actions {
   visibility: visible;
 }
-.msg.user .bubble-actions .icon-btn {
+.msg.user .bubble-actions .icon-btn,
+.msg.assistant .bubble-actions .icon-btn {
   width: 20px;
   height: 20px;
   padding: 2px;
   opacity: 0.55;
 }
-.msg.user .bubble-actions .icon-btn:hover {
+.msg.user .bubble-actions .icon-btn:hover,
+.msg.assistant .bubble-actions .icon-btn:hover {
   opacity: 1;
 }
 .rewind-dialog .dialog-actions {
