@@ -151,6 +151,27 @@ export async function activate(context: vscode.ExtensionContext) {
     return terminal;
   };
 
+  /**
+   * Launches a Pi session rooted at `uri`'s folder — a file resolves to its
+   * directory, a folder is used as-is. Shared by the explorer "Open Here" entry
+   * and the editor-title submenu, which VS Code invokes with the active editor's
+   * resource URI as its first argument.
+   */
+  const openInCwd = async (uri?: vscode.Uri): Promise<void> => {
+    const cwd = resolveExplorerCwd(uri);
+    if (!cwd) {
+      void vscode.window.showErrorMessage("Pi: Unable to resolve a folder from the selected item.");
+      return;
+    }
+    if (resolveUiMode() !== "terminal") {
+      const { openChatPanel } = await import("./chat/chat-panel.ts");
+      await openChatPanel({ extensionUri, bridgeConfig, tracker: chatTracker, cwd });
+      return;
+    }
+    const terminal = await openTerminalInCwd(cwd);
+    terminal?.show();
+  };
+
   const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
   statusBarItem.text = "$(pi-logo)";
   statusBarItem.command = "pi-agent-studio.openSettings";
@@ -260,23 +281,17 @@ export async function activate(context: vscode.ExtensionContext) {
       terminal.show();
       await vscode.commands.executeCommand("workbench.action.moveEditorToNewWindow");
     }),
-    vscode.commands.registerCommand("pi-agent-studio.openInFolder", async (uri?: vscode.Uri) => {
-      const cwd = resolveExplorerCwd(uri);
-      if (!cwd) {
-        void vscode.window.showErrorMessage(
-          "Pi: Unable to resolve a folder from the selected item.",
-        );
-        return;
-      }
-      const mode = resolveUiMode();
-      if (mode !== "terminal") {
-        const { openChatPanel } = await import("./chat/chat-panel.ts");
-        await openChatPanel({ extensionUri, bridgeConfig, tracker: chatTracker, cwd });
-        return;
-      }
-      const terminal = await openTerminalInCwd(cwd);
-      terminal?.show();
-    }),
+    vscode.commands.registerCommand("pi-agent-studio.openInFolder", (uri?: vscode.Uri) =>
+      openInCwd(uri),
+    ),
+    vscode.commands.registerCommand(
+      "pi-agent-studio.openFromActiveFile",
+      async (uri?: vscode.Uri) => {
+        // The editor-title submenu hands us the active editor's resource; the
+        // command palette hands us nothing, so fall back to the focused editor.
+        await openInCwd(uri ?? vscode.window.activeTextEditor?.document.uri);
+      },
+    ),
     vscode.commands.registerCommand("pi-agent-studio.openInSidebar", async () => {
       const { openSidebarChat } = await import("./chat/chat-sidebar.ts");
       await openSidebarChat({ extensionUri, bridgeConfig });

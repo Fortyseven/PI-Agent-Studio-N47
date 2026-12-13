@@ -100,6 +100,10 @@
         }
       },
       {
+        "command": "pi-agent-studio.openFromActiveFile",
+        "title": "Pi: Open from This Folder"
+      },
+      {
         "command": "pi-agent-studio.openInSidebar",
         "title": "Pi: Open in Sidebar",
         "icon": {
@@ -129,10 +133,27 @@
         "icon": "$(debug-stop)"
       }
     ],
+    "submenus": [
+      {
+        "id": "pi-agent-studio.editorTitle",
+        "label": "Pi",
+        "icon": "$(pi-logo)"
+      }
+    ],
     "menus": {
-      "editor/title": [
+      "pi-agent-studio.editorTitle": [
         {
           "command": "pi-agent-studio.open",
+          "group": "1_pi@1"
+        },
+        {
+          "command": "pi-agent-studio.openFromActiveFile",
+          "group": "1_pi@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "submenu": "pi-agent-studio.editorTitle",
           "group": "navigation"
         }
       ],
