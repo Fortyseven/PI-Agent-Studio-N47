@@ -171,6 +171,19 @@ function buildActiveBranch(entries: RpcSessionEntry[], leafId: string | null): R
   return path.reverse();
 }
 
+/** Most recent user message entry on the active branch (double-ESC rewind target). */
+function lastUserEntryOnBranch(
+  entries: RpcSessionEntry[],
+  leafId: string | null,
+): RpcSessionEntry | undefined {
+  const branch = buildActiveBranch(entries, leafId);
+  for (let i = branch.length - 1; i >= 0; i--) {
+    const e = branch[i];
+    if (e && e.type === "message" && e.message?.role === "user") return e;
+  }
+  return undefined;
+}
+
 function compactedHistoryMessages(
   entries: RpcSessionEntry[],
   leafId: string | null,
@@ -426,6 +439,56 @@ export async function createChatSession(
       toast(`Diagram saved to ${target.fsPath}`, "success");
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), "error");
+    }
+  }
+
+  /**
+   * Rewind the session to a user message via /pi-vscode-tree, then re-post state and
+   * messages and prefill the composer with the reverted text. With `ts` undefined the
+   * most recent user message on the active branch is used (double-ESC gesture);
+   * otherwise the entry whose message timestamp matches `ts` (revert button).
+   */
+  async function revertToUserMessage(ts?: number): Promise<void> {
+    try {
+      if (streaming) {
+        toast("Stop the agent before reverting.", "error");
+        return;
+      }
+      const entriesData = await rpc.getEntries();
+      const entry =
+        ts === undefined
+          ? lastUserEntryOnBranch(entriesData.entries, entriesData.leafId)
+          : entriesData.entries.find(
+              (e) =>
+                e.type === "message" && e.message?.role === "user" && e.message?.timestamp === ts,
+            );
+      if (!entry) {
+        toast(
+          ts === undefined
+            ? "No user message to rewind to."
+            : "Could not locate that message to revert to.",
+          "error",
+        );
+        return;
+      }
+      const revText = messageText(entry.message?.content);
+      const beforeLeaf = entriesData.leafId;
+      await rpc.prompt(`/pi-vscode-tree ${entry.id}`);
+      const afterEntries = await rpc.getEntries();
+      if (afterEntries.leafId === beforeLeaf) return;
+      const revSt = await rpc.getState();
+      applySessionFile(revSt.sessionFile, revSt.sessionName);
+      host.postMessage({ type: "state", state: revSt });
+      const revMsgs = await rpc.getMessages();
+      postMessages(revMsgs);
+      if (revText) host.postMessage({ type: "prefillInput", text: revText });
+      void sendContextUsage();
+      toast("Reverted to selected message.", "success");
+    } catch (e) {
+      host.postMessage({
+        type: "error",
+        message: e instanceof Error ? e.message : String(e),
+      });
     }
   }
 
@@ -942,39 +1005,10 @@ export async function createChatSession(
         }
         break;
       case "revert":
-        try {
-          if (streaming) {
-            toast("Stop the agent before reverting.", "error");
-            break;
-          }
-          const revEntriesData = await rpc.getEntries();
-          const revEntry = revEntriesData.entries.find(
-            (e) =>
-              e.type === "message" && e.message?.role === "user" && e.message?.timestamp === msg.ts,
-          );
-          if (!revEntry) {
-            toast("Could not locate that message to revert to.", "error");
-            break;
-          }
-          const revText = messageText(revEntry.message?.content);
-          const beforeLeaf = revEntriesData.leafId;
-          await rpc.prompt(`/pi-vscode-tree ${revEntry.id}`);
-          const afterEntries = await rpc.getEntries();
-          if (afterEntries.leafId === beforeLeaf) break;
-          const revSt = await rpc.getState();
-          applySessionFile(revSt.sessionFile, revSt.sessionName);
-          host.postMessage({ type: "state", state: revSt });
-          const revMsgs = await rpc.getMessages();
-          postMessages(revMsgs);
-          if (revText) host.postMessage({ type: "prefillInput", text: revText });
-          void sendContextUsage();
-          toast("Reverted to selected message.", "success");
-        } catch (e) {
-          host.postMessage({
-            type: "error",
-            message: e instanceof Error ? e.message : String(e),
-          });
-        }
+        void revertToUserMessage(Number(msg.ts));
+        break;
+      case "rewindLast":
+        void revertToUserMessage(undefined);
         break;
       case "dialogResponse":
         rpc.respondExtensionUi(String(msg.id ?? ""), {

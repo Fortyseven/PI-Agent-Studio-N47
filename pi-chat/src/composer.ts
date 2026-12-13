@@ -1588,6 +1588,44 @@ messagesEl.addEventListener("mouseout", function (ev: MouseEvent) {
 document.addEventListener("keydown", function (e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey) document.body.classList.add("ctrl-key");
 });
+
+// Timestamp of the previous ESC press, for the double-tap rewind gesture.
+let lastEscAt = 0;
+
+// ESC mirrors the TUI: abort while inferring; a second tap within 500ms with an
+// idle, empty composer rewinds to the prior user input. Widgets that already
+// consumed ESC (model search, autocomplete, session-name edit) call
+// preventDefault, so `defaultPrevented` keeps them in charge.
+document.addEventListener("keydown", function (e: KeyboardEvent) {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  if (
+    getComputedStyle(overlayEl).display !== "none" ||
+    getComputedStyle(questionnaireEl).display !== "none"
+  )
+    return; // dialog / info panel / questionnaire owns the screen
+  if (modelPopupOpen) {
+    closeModelPopup();
+    return;
+  }
+  if (state.isStreaming) {
+    lastEscAt = 0;
+    vscode.postMessage({ type: "abort" });
+    return;
+  }
+  if (state.isBtwLoading && btwAbortId) {
+    lastEscAt = 0;
+    vscode.postMessage({ type: "btwAbort", id: btwAbortId });
+    return;
+  }
+  if (serializeRichInput().trim() || pendingImages.length) return; // composer not empty
+  const now = Date.now();
+  if (now - lastEscAt < 500) {
+    lastEscAt = 0;
+    vscode.postMessage({ type: "rewindLast" });
+  } else {
+    lastEscAt = now;
+  }
+});
 document.addEventListener("keyup", function (e: KeyboardEvent) {
   if (!e.ctrlKey && !e.metaKey) document.body.classList.remove("ctrl-key");
 });

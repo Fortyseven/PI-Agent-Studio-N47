@@ -191,6 +191,7 @@ export type WebviewToExt =
   | { type: "btwAbort"; id: string }
   | { type: "fork"; ts: number }
   | { type: "revert"; ts: number }
+  | { type: "rewindLast" }
   | { type: "rewindAccept" }
   | { type: "rewindAcceptFile"; id: number }
   | { type: "rewindRevert" }

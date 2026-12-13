@@ -361,8 +361,8 @@ export function applyLastAssistantModel() {
     // a hover tooltip on the timestamp instead. Bind listeners once — this
     // function re-runs for every finished assistant message.
     const model: string = (rr as any)._piHasToolCall ? "" : (rr as any)._piModel || "";
-    if (!model || timeEl._piModelTip) continue;
-    timeEl._piModelTip = true;
+    if (!model || (timeEl as any)._piModelTip) continue;
+    (timeEl as any)._piModelTip = true;
     timeEl.setAttribute("aria-label", model);
     timeEl.addEventListener("mouseenter", function () {
       showTooltip(timeEl, model);
